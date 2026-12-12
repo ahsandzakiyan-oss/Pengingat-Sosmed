@@ -32,6 +32,10 @@ import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
 import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
 import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
 import id.asjelita.lessaddiction.ui.screens.picker.AppPickerScreen
+import id.asjelita.lessaddiction.ui.screens.quick.QuickBlockScreen
+import id.asjelita.lessaddiction.ui.screens.schedule.ScheduleEditorScreen
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import id.asjelita.lessaddiction.ui.screens.schedule.ScheduleScreen
 import id.asjelita.lessaddiction.ui.screens.settings.SettingsScreen
 import id.asjelita.lessaddiction.ui.theme.La
@@ -97,10 +101,21 @@ fun LessAddictionNavHost() {
             popEnterTransition = { fadeIn(tween(180)) },
             popExitTransition = { fadeOut(tween(120)) },
         ) {
-            composable(Dest.HOME.route) { HomeScreen(onOpen = ::go) }
+            composable(Dest.HOME.route) { HomeScreen(onOpen = ::go, onQuick = { nav.navigate("quick/$it") }) }
             composable(Dest.BLOCK.route) { BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }) }
             composable(PICK_APPS) { AppPickerScreen(onClose = { nav.popBackStack() }) }
-            composable(Dest.SCHEDULE.route) { ScheduleScreen() }
+            composable(Dest.SCHEDULE.route) {
+                ScheduleScreen(
+                    onEdit = { nav.navigate("schedule_edit/$it") },
+                    onStrictFocus = { nav.navigate("quick/FOCUS") },
+                )
+            }
+            composable("quick/{kind}") { entry ->
+                QuickBlockScreen(kind = entry.arguments?.getString("kind") ?: "QUICK", onClose = { nav.popBackStack() })
+            }
+            composable("schedule_edit/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                ScheduleEditorScreen(id = entry.arguments?.getLong("id") ?: 0L, onClose = { nav.popBackStack() })
+            }
             composable(Dest.INSIGHTS.route) { InsightsScreen() }
             composable(Dest.SETTINGS.route) { SettingsScreen() }
         }

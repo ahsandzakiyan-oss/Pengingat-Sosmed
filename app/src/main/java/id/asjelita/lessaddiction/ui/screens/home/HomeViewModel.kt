@@ -1,14 +1,15 @@
 package id.asjelita.lessaddiction.ui.screens.home
 
+import android.app.Application
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import id.asjelita.lessaddiction.data.settings.SettingsRepository
+import id.asjelita.lessaddiction.AppContainer
+import id.asjelita.lessaddiction.data.focus.FocusRepository
+import id.asjelita.lessaddiction.domain.blocking.BlockState
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
-import android.app.Application
-import id.asjelita.lessaddiction.data.block.BlockRepository
 import id.asjelita.lessaddiction.engine.blocking.BlockAccessibilityService
 import id.asjelita.lessaddiction.ui.common.app
 import kotlinx.coroutines.Dispatchers
@@ -22,60 +23,84 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 data class HomeUiState(
     val loading: Boolean = true,
     val hasUsageAccess: Boolean = true,
+    val accessibilityOn: Boolean = false,
     val screenTimeMs: Long = 0,
     val socialMs: Long = 0,
     val dailyLimitMin: Int = 60,
     val reminderEnabled: Boolean = false,
     val intervalMin: Int = 15,
-    val blockedCount: Int = 0,
-    val blockingActive: Boolean = false,
-    val accessibilityOn: Boolean = false,
+    val blocklistCount: Int = 0,
+    val block: BlockState = BlockState(),
+    val focusTodayMs: Long = 0,
 )
 
-class HomeViewModel(
-    private val app: Application,
-    private val settings: SettingsRepository,
-    private val reader: UsageReader,
-    blocks: BlockRepository,
-) : ViewModel() {
+private data class UsagePart(
+    val loaded: Boolean = false,
+    val access: Boolean = true,
+    val a11y: Boolean = false,
+    val screenMs: Long = 0,
+    val socialMs: Long = 0,
+)
+
+class HomeViewModel(private val app: Application, private val c: AppContainer) : ViewModel() {
 
     private val ticks = MutableStateFlow(0)
+    private val dayStart = UsageReader.startOfToday()
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<HomeUiState> = combine(settings.settings, blocks.enabledPackages, ticks) { s, pkgs, _ -> s to pkgs.size }
-        .flatMapLatest { (s, count) ->
+    private val usage = combine(c.settings.settings, ticks) { s, _ -> s }
+        .flatMapLatest { s ->
             flow {
                 while (true) {
-                    emit(build(s, count))
+                    emit(readUsage(s))
                     delay(30_000)
                 }
             }
         }
         .flowOn(Dispatchers.Default)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
+
+    val state: StateFlow<HomeUiState> = combine(
+        usage,
+        c.settings.settings,
+        c.blocks.enabledPackages,
+        c.blockingState.state(5_000),
+        c.focus.focusMsSince(dayStart),
+    ) { u, s, bl, block, sessions ->
+        HomeUiState(
+            loading = !u.loaded,
+            hasUsageAccess = u.access,
+            accessibilityOn = u.a11y,
+            screenTimeMs = u.screenMs,
+            socialMs = u.socialMs,
+            dailyLimitMin = s.dailyLimitMin,
+            reminderEnabled = s.reminderEnabled,
+            intervalMin = s.reminderIntervalMin,
+            blocklistCount = bl.size,
+            block = block,
+            focusTodayMs = FocusRepository.totalMs(sessions, dayStart, block.now),
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 
     fun refresh() {
         ticks.value = ticks.value + 1
     }
 
-    private fun build(s: AppSettings, blockedCount: Int): HomeUiState {
-        val access = reader.hasAccess()
-        val snap = if (access) reader.readToday(s.socialApps) else null
-        return HomeUiState(
-            loading = false,
-            hasUsageAccess = access,
-            screenTimeMs = snap?.screenTimeMs ?: 0,
+    fun endSession(id: Long) = viewModelScope.launch { c.focus.endEarly(id) }
+
+    private fun readUsage(s: AppSettings): UsagePart {
+        val access = c.usageReader.hasAccess()
+        val snap = if (access) c.usageReader.readToday(s.socialApps) else null
+        return UsagePart(
+            loaded = true,
+            access = access,
+            a11y = BlockAccessibilityService.isEnabled(app),
+            screenMs = snap?.screenTimeMs ?: 0,
             socialMs = snap?.socialMs ?: 0,
-            dailyLimitMin = s.dailyLimitMin,
-            reminderEnabled = s.reminderEnabled,
-            intervalMin = s.reminderIntervalMin,
-            blockedCount = blockedCount,
-            blockingActive = s.blockingActive,
-            accessibilityOn = BlockAccessibilityService.isEnabled(app),
         )
     }
 
@@ -83,7 +108,7 @@ class HomeViewModel(
         val Factory = viewModelFactory {
             initializer {
                 val a = app()
-                HomeViewModel(a, a.container.settings, a.container.usageReader, a.container.blocks)
+                HomeViewModel(a, a.container)
             }
         }
     }

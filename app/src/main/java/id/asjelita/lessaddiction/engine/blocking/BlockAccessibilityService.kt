@@ -8,11 +8,14 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import id.asjelita.lessaddiction.LessAddictionApp
+import id.asjelita.lessaddiction.domain.blocking.BlockInputs
+import id.asjelita.lessaddiction.domain.blocking.BlockPolicy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -21,48 +24,88 @@ import kotlinx.coroutines.launch
  * Hanya mendengarkan event "jendela berganti" untuk mengetahui nama paket aplikasi
  * yang baru dibuka. Tidak membaca isi layar (canRetrieveWindowContent = false),
  * tidak mengetik, dan tidak mengirim data ke mana pun.
+ *
+ * Aturan blokir (manual, Blokir Cepat, sesi fokus, jadwal) dihitung ulang dengan
+ * jam terkini setiap kali aplikasi dibuka, dan diperiksa ulang tiap 5 detik untuk
+ * aplikasi yang sedang terbuka saat jadwal/sesi dimulai.
  */
 class BlockAccessibilityService : AccessibilityService() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    @Volatile private var blocked: Set<String> = emptySet()
-    @Volatile private var active = false
+    @Volatile private var inputs = BlockInputs()
     @Volatile private var essentials: Set<String> = emptySet()
+    @Volatile private var foreground: String? = null
 
-    private var lastPkg: String? = null
-    private var lastAt = 0L
+    @Volatile private var lastPkg: String? = null
+    @Volatile private var lastAt = 0L
+    private lateinit var notifier: SessionNotifier
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         essentials = EssentialApps.get(this)
+        notifier = SessionNotifier(this)
         val c = (application as LessAddictionApp).container
+
         scope.launch {
-            combine(c.blocks.enabledPackages, c.settings.settings) { pkgs, s -> pkgs to s.blockingActive }
-                .collect { (pkgs, on) ->
-                    blocked = pkgs
-                    active = on
-                }
+            c.blockingState.inputs.collect { inputs = it }
         }
+        // Pemeriksaan berkala: sesi selesai, notifikasi hitung mundur, dan aplikasi yang sedang terbuka.
+        scope.launch {
+            while (isActive) {
+                runCatching { tick() }
+                delay(5_000)
+            }
+        }
+    }
+
+    private suspend fun tick() {
+        val c = (application as LessAddictionApp).container
+        val state = BlockPolicy.evaluate(inputs, System.currentTimeMillis())
+        state.expiredSessions.forEach { s ->
+            c.focus.complete(s.id, s.plannedEndAt)
+            notifier.sessionDone(s)
+        }
+        notifier.update(state.activeSession)
+
+        val fg = foreground ?: return
+        if (fg in essentials || fg == packageName) return
+        val source = state.blocked[fg] ?: return
+        block(fg, source.name)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
         if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (!active || pkg !in blocked || pkg in essentials) return
+        if (isOverlayPackage(pkg)) return
+        foreground = pkg
+        if (pkg in essentials || pkg == packageName) return
 
+        val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).blocked[pkg] ?: return
+        block(pkg, source.name)
+    }
+
+    private fun block(pkg: String, source: String) {
         val now = SystemClock.elapsedRealtime()
         if (pkg == lastPkg && now - lastAt < 1_500) return
         lastPkg = pkg
         lastAt = now
+        foreground = null
 
         // Pindahkan aplikasi yang diblokir ke belakang, lalu tampilkan layar blokir.
         performGlobalAction(GLOBAL_ACTION_HOME)
-        BlockActivity.show(this, pkg)
+        BlockActivity.show(this, pkg, source)
 
         val c = (application as LessAddictionApp).container
-        scope.launch { runCatching { c.blocks.logBlock(pkg, "MANUAL") } }
+        scope.launch { runCatching { c.blocks.logBlock(pkg, source) } }
     }
+
+    /** Jendela yang muncul di atas aplikasi lain (keyboard, panel notifikasi) tidak mengubah aplikasi aktif. */
+    private fun isOverlayPackage(pkg: String): Boolean =
+        pkg == "com.android.systemui" ||
+            pkg.contains("inputmethod") ||
+            pkg.contains("honeyboard") ||
+            pkg.contains("keyboard")
 
     override fun onInterrupt() = Unit
 

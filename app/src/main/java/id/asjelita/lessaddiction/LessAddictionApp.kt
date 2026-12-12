@@ -3,6 +3,9 @@ package id.asjelita.lessaddiction
 import android.app.Application
 import id.asjelita.lessaddiction.data.apps.InstalledAppsRepository
 import id.asjelita.lessaddiction.data.block.BlockRepository
+import id.asjelita.lessaddiction.data.blocking.BlockingStateRepository
+import id.asjelita.lessaddiction.data.focus.FocusRepository
+import id.asjelita.lessaddiction.data.schedule.ScheduleRepository
 import id.asjelita.lessaddiction.data.db.AppDatabase
 import id.asjelita.lessaddiction.data.settings.SettingsRepository
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
@@ -14,6 +17,9 @@ class AppContainer(app: Application) {
     val database: AppDatabase by lazy { AppDatabase.create(app) }
     val blocks: BlockRepository by lazy { BlockRepository(database) }
     val installedApps = InstalledAppsRepository(app)
+    val focus: FocusRepository by lazy { FocusRepository(database) }
+    val schedules: ScheduleRepository by lazy { ScheduleRepository(database) }
+    val blockingState: BlockingStateRepository by lazy { BlockingStateRepository(settings, blocks, database) }
 }
 
 class LessAddictionApp : Application() {

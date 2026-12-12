@@ -26,13 +26,16 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.data.db.SessionKind
 import id.asjelita.lessaddiction.engine.Permissions
 import id.asjelita.lessaddiction.engine.analytics.Durations
+import id.asjelita.lessaddiction.ui.common.TimeFormat
+import id.asjelita.lessaddiction.ui.components.ActiveSessionCard
+import id.asjelita.lessaddiction.ui.components.Divider
 import id.asjelita.lessaddiction.ui.components.EmptyState
 import id.asjelita.lessaddiction.ui.components.FeatureRow
 import id.asjelita.lessaddiction.ui.components.LaButton
 import id.asjelita.lessaddiction.ui.components.LaCard
-import id.asjelita.lessaddiction.ui.components.PhaseBadge
 import id.asjelita.lessaddiction.ui.components.SectionLabel
 import id.asjelita.lessaddiction.ui.components.StatTile
 import id.asjelita.lessaddiction.ui.components.StatusPill
@@ -44,11 +47,16 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
 @Composable
-fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory)) {
+fun HomeScreen(
+    onOpen: (Dest) -> Unit,
+    onQuick: (String) -> Unit,
+    vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
+) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val res = ctx.resources
     val locale = LocalConfiguration.current.locales[0]
+    val block = state.block
 
     LifecycleResumeEffect(Unit) {
         vm.refresh()
@@ -80,13 +88,31 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
             Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
         }
 
-        // Status blokir (data asli: saklar blokir, layanan Aksesibilitas, jumlah aplikasi)
-        val active = state.blockingActive && state.accessibilityOn && state.blockedCount > 0
+        // Sesi yang sedang berjalan (hitung mundur)
+        val session = block.activeSession
+        if (session != null) {
+            ActiveSessionCard(session, onEnd = { vm.endSession(session.id) })
+            Spacer(Modifier.height(14.dp))
+        }
+
+        // Status blokir dari mesin blokir (data asli)
+        val anyBlocking = block.blocked.isNotEmpty()
+        val active = anyBlocking && state.accessibilityOn
+        val runningSchedule = block.running.firstOrNull { !it.paused }
         val (pill, desc) = when {
-            !state.blockingActive -> stringResource(R.string.status_inactive) to stringResource(R.string.status_inactive_desc)
-            !state.accessibilityOn -> stringResource(R.string.status_needs_a11y) to stringResource(R.string.status_needs_a11y_desc)
-            state.blockedCount == 0 -> stringResource(R.string.status_inactive) to stringResource(R.string.status_no_apps_desc)
-            else -> stringResource(R.string.status_active) to stringResource(R.string.status_active_desc, state.blockedCount)
+            anyBlocking && !state.accessibilityOn ->
+                stringResource(R.string.status_needs_a11y) to stringResource(R.string.status_needs_a11y_desc)
+            session != null -> stringResource(R.string.status_active) to stringResource(
+                R.string.status_session_desc,
+                stringResource(if (session.kind == SessionKind.FOCUS) R.string.focus_title else R.string.quick_title),
+                TimeFormat.clock(session.plannedEndAt, locale),
+            )
+            runningSchedule != null ->
+                stringResource(R.string.status_active) to stringResource(R.string.status_schedule_desc, runningSchedule.spec.name)
+            block.manualOn && state.blocklistCount == 0 ->
+                stringResource(R.string.status_inactive) to stringResource(R.string.status_no_apps_desc)
+            block.manualOn -> stringResource(R.string.status_active) to stringResource(R.string.status_active_desc, state.blocklistCount)
+            else -> stringResource(R.string.status_inactive) to stringResource(R.string.status_inactive_desc)
         }
         LaCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -101,17 +127,31 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
             Spacer(Modifier.height(8.dp))
             Text(desc, style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
             Spacer(Modifier.height(16.dp))
+            if (session == null) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    LaButton(
+                        stringResource(R.string.btn_quick_block),
+                        onClick = { onQuick(SessionKind.QUICK) },
+                        icon = R.drawable.ic_bolt,
+                        modifier = Modifier.weight(1f),
+                    )
+                    LaButton(
+                        stringResource(R.string.btn_start_focus),
+                        onClick = { onQuick(SessionKind.FOCUS) },
+                        primary = false,
+                        icon = R.drawable.ic_focus,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                Spacer(Modifier.height(10.dp))
+            }
             LaButton(
                 stringResource(R.string.btn_manage_block),
                 onClick = { onOpen(Dest.BLOCK) },
+                primary = false,
                 icon = R.drawable.ic_block,
                 modifier = Modifier.fillMaxWidth(),
             )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                LaButton(stringResource(R.string.btn_quick_block), onClick = {}, primary = false, phase = 3, modifier = Modifier.weight(1f))
-                LaButton(stringResource(R.string.btn_start_focus), onClick = {}, primary = false, phase = 3, modifier = Modifier.weight(1f))
-            }
         }
 
         if (!state.loading && !state.hasUsageAccess) {
@@ -136,35 +176,24 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
 
         SectionLabel(stringResource(R.string.insights_title))
         val dash = "—"
+        val usageReady = state.hasUsageAccess && !state.loading
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(
-                stringResource(R.string.stat_screen_time),
-                if (state.hasUsageAccess && !state.loading) Durations.format(res, state.screenTimeMs) else dash,
-                Modifier.weight(1f),
-            )
-            StatTile(
-                stringResource(R.string.stat_social_today),
-                if (state.hasUsageAccess && !state.loading) Durations.format(res, state.socialMs) else dash,
-                Modifier.weight(1f),
-            )
+            StatTile(stringResource(R.string.stat_screen_time), if (usageReady) Durations.format(res, state.screenTimeMs) else dash, Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_social_today), if (usageReady) Durations.format(res, state.socialMs) else dash, Modifier.weight(1f))
         }
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            StatTile(stringResource(R.string.stat_focus_today), dash, Modifier.weight(1f), phase = 3)
-            StatTile(stringResource(R.string.stat_blocked_apps), if (state.loading) dash else state.blockedCount.toString(), Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_focus_today), Durations.format(res, state.focusTodayMs), Modifier.weight(1f))
+            StatTile(stringResource(R.string.stat_blocked_apps), state.blocklistCount.toString(), Modifier.weight(1f))
         }
 
-        // Progres terhadap batas harian sosmed (data asli)
-        if (state.hasUsageAccess && !state.loading) {
+        // Progres terhadap batas harian sosmed
+        if (usageReady) {
             SectionLabel(stringResource(R.string.progress_title))
             val limitMs = state.dailyLimitMin * 60_000L
             LaCard {
                 Text(
-                    stringResource(
-                        R.string.progress_social_limit,
-                        Durations.format(res, state.socialMs),
-                        Durations.format(res, limitMs),
-                    ),
+                    stringResource(R.string.progress_social_limit, Durations.format(res, state.socialMs), Durations.format(res, limitMs)),
                     style = MaterialTheme.typography.titleSmall,
                     color = La.colors.textPrimary,
                 )
@@ -196,24 +225,50 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
                         stringResource(R.string.reminder_off)
                     },
                 ) {
-                    Icon(
-                        painterResource(R.drawable.ic_chevron_right),
-                        contentDescription = null,
-                        tint = La.colors.textSecondary,
-                    )
+                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = La.colors.textSecondary)
                 }
             }
         }
 
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SectionLabel(stringResource(R.string.schedules_active_title), Modifier.weight(1f))
-            PhaseBadge(3)
+        SectionLabel(stringResource(R.string.schedules_active_title))
+        if (block.running.isEmpty()) {
+            EmptyState(
+                icon = R.drawable.ic_schedule,
+                title = stringResource(R.string.schedules_none),
+                description = stringResource(R.string.schedule_empty_desc),
+            ) {
+                LaButton(stringResource(R.string.nav_schedule), onClick = { onOpen(Dest.SCHEDULE) }, primary = false)
+            }
+        } else {
+            LaCard(onClick = { onOpen(Dest.SCHEDULE) }) {
+                block.running.forEachIndexed { i, r ->
+                    if (i > 0) {
+                        Spacer(Modifier.height(10.dp))
+                        Divider()
+                        Spacer(Modifier.height(10.dp))
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(r.spec.name, style = MaterialTheme.typography.titleSmall, color = La.colors.textPrimary)
+                            Text(
+                                TimeFormat.window(r.spec.startMinute, r.spec.endMinute, res, locale),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = La.colors.textSecondary,
+                            )
+                        }
+                        val until = r.pausedUntil
+                        StatusPill(
+                            if (until != null) {
+                                stringResource(R.string.schedule_paused, Durations.format(res, (until - block.now).coerceAtLeast(60_000)))
+                            } else {
+                                stringResource(R.string.schedule_running)
+                            },
+                            active = until == null,
+                        )
+                    }
+                }
+            }
         }
-        EmptyState(
-            icon = R.drawable.ic_schedule,
-            title = stringResource(R.string.schedules_none),
-            description = stringResource(R.string.schedule_empty_desc),
-        )
         Spacer(Modifier.height(28.dp))
     }
 }

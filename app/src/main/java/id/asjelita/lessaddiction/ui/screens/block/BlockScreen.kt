@@ -25,7 +25,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import id.asjelita.lessaddiction.ui.common.TimeFormat
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -57,6 +59,7 @@ private enum class BlockTab { APPS, WEBSITES }
 fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = BlockViewModel.Factory)) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
+    val locale = LocalConfiguration.current.locales[0]
     var tab by rememberSaveable { mutableStateOf(BlockTab.APPS) }
     var showDisclosure by remember { mutableStateOf(false) }
     var confirmOff by remember { mutableStateOf(false) }
@@ -84,6 +87,17 @@ fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = 
         )
         Spacer(Modifier.height(16.dp))
 
+        if (state.locked) {
+            LaCard {
+                Text(
+                    stringResource(R.string.locked_banner, TimeFormat.clock(state.lockedUntil, locale)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = La.colors.textPrimary,
+                )
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
         when (tab) {
             BlockTab.APPS -> {
                 // Saklar utama blokir
@@ -99,7 +113,7 @@ fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = 
                             if (on) {
                                 vm.setBlocking(true)
                                 if (!state.accessibilityOn) showDisclosure = true
-                            } else {
+                            } else if (!state.locked) {
                                 confirmOff = true
                             }
                         }
@@ -134,6 +148,7 @@ fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = 
                             if (i > 0) Divider()
                             BlockedAppRow(
                                 app = app,
+                                locked = state.locked,
                                 onToggle = { vm.setEnabled(app.packageName, it) },
                                 onRemove = { confirmRemove = app },
                             )
@@ -216,7 +231,7 @@ fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = 
 }
 
 @Composable
-private fun BlockedAppRow(app: BlockedAppEntity, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
+private fun BlockedAppRow(app: BlockedAppEntity, locked: Boolean, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
@@ -233,17 +248,19 @@ private fun BlockedAppRow(app: BlockedAppEntity, onToggle: (Boolean) -> Unit, on
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
-        Icon(
-            painterResource(R.drawable.ic_close),
-            contentDescription = stringResource(R.string.block_remove),
-            tint = La.colors.textSecondary,
-            modifier = Modifier
-                .clip(CircleShape)
-                .clickable(onClick = onRemove)
-                .padding(8.dp)
-                .size(18.dp),
-        )
-        Spacer(Modifier.width(4.dp))
-        LaSwitch(app.enabled, onToggle)
+        if (!locked) {
+            Icon(
+                painterResource(R.drawable.ic_close),
+                contentDescription = stringResource(R.string.block_remove),
+                tint = La.colors.textSecondary,
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .clickable(onClick = onRemove)
+                    .padding(8.dp)
+                    .size(18.dp),
+            )
+            Spacer(Modifier.width(4.dp))
+        }
+        LaSwitch(app.enabled) { on -> if (on || !locked) onToggle(on) }
     }
 }

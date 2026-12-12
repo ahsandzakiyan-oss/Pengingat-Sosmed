@@ -30,6 +30,7 @@ import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.ui.components.IconBubble
 import id.asjelita.lessaddiction.ui.components.LaButton
+import id.asjelita.lessaddiction.ui.components.StatusPill
 import id.asjelita.lessaddiction.ui.theme.La
 import id.asjelita.lessaddiction.ui.theme.LessAddictionTheme
 
@@ -45,6 +46,12 @@ class BlockActivity : ComponentActivity() {
         val container = (application as LessAddictionApp).container
         val pkg = intent.getStringExtra(EXTRA_PKG).orEmpty()
         val label = container.usageReader.labelFor(pkg)
+        val reason = when (intent.getStringExtra(EXTRA_SOURCE)) {
+            "QUICK" -> R.string.blocked_reason_quick
+            "FOCUS" -> R.string.blocked_reason_focus
+            "SCHEDULE" -> R.string.blocked_reason_schedule
+            else -> R.string.blocked_reason_manual
+        }
 
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
@@ -66,7 +73,9 @@ class BlockActivity : ComponentActivity() {
                         color = La.colors.textPrimary,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(10.dp))
+                    StatusPill(stringResource(reason), active = false)
+                    Spacer(Modifier.height(14.dp))
                     Text(
                         stringResource(R.string.blocked_desc),
                         style = MaterialTheme.typography.bodyLarge,
@@ -98,11 +107,13 @@ class BlockActivity : ComponentActivity() {
 
     companion object {
         private const val EXTRA_PKG = "pkg"
+        private const val EXTRA_SOURCE = "source"
 
-        fun show(ctx: Context, pkg: String) {
+        fun show(ctx: Context, pkg: String, source: String) {
             ctx.startActivity(
                 Intent(ctx, BlockActivity::class.java)
                     .putExtra(EXTRA_PKG, pkg)
+                    .putExtra(EXTRA_SOURCE, source)
                     .addFlags(
                         Intent.FLAG_ACTIVITY_NEW_TASK or
                             Intent.FLAG_ACTIVITY_CLEAR_TASK or

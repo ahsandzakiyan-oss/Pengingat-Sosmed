@@ -40,6 +40,8 @@ data class ScheduleEntity(
     val enabled: Boolean = true,
     val allowlistId: Long? = null,
     val createdAt: Long,
+    /** Dijeda sampai waktu ini (epoch ms); null = tidak dijeda. Ditambah di versi database 2. */
+    val pausedUntil: Long? = null,
 )
 
 /** Hari aktif jadwal. dayOfWeek: 1 = Senin … 7 = Minggu (ISO). */
@@ -99,4 +101,34 @@ data class BlockEventEntity(
     val time: Long,
     val packageName: String,
     val source: String,
+)
+
+object TargetKind {
+    const val APP = "APP"
+    const val WEBSITE = "WEBSITE"
+}
+
+object SessionKind {
+    const val QUICK = "QUICK"
+    const val FOCUS = "FOCUS"
+}
+
+/** Target sesi Blokir Cepat / fokus (versi database 2). */
+@Entity(
+    tableName = "session_targets",
+    primaryKeys = ["sessionId", "kind", "value"],
+    indices = [Index("sessionId")],
+    foreignKeys = [ForeignKey(entity = FocusSessionEntity::class, parentColumns = ["id"], childColumns = ["sessionId"], onDelete = ForeignKey.CASCADE)],
+)
+data class SessionTargetEntity(val sessionId: Long, val kind: String, val value: String)
+
+/** Riwayat jeda jadwal (versi database 2). */
+@Entity(tableName = "pause_events")
+data class PauseEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val scheduleId: Long,
+    val scheduleName: String,
+    val startedAt: Long,
+    val plannedEndAt: Long,
+    val endedAt: Long? = null,
 )

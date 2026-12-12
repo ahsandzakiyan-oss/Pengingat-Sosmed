@@ -10,13 +10,13 @@ Kotlin · Jetpack Compose · Material 3 · MVVM · Room · DataStore.
 ```
 app/src/main/java/id/asjelita/lessaddiction/
   ui/            tema, komponen, navigasi, 5 layar (Home, Block, Schedule, Insights, Settings)
-  domain/        model data
+  domain/        model data + aturan blokir murni (BlockPolicy: manual, sesi, jadwal lintas tengah malam)
   data/          Room (db/), daftar blokir, aplikasi terpasang, DataStore (settings/)
   engine/
     analytics/   pembaca data penggunaan Android
     reminder/    layanan pengingat sosmed (dari Pengingat Sosmed)
     blocking/    blokir aplikasi lewat Aksesibilitas + layar blokir
-    scheduling/  jadwal, Quick Block, Strict Mode, jeda (Fase 3)
+    blocking/    + notifikasi sesi (hitung mundur, selesai)
 ```
 
 ## Build
