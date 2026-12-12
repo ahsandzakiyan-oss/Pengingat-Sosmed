@@ -95,15 +95,18 @@ dependencies {
 }
 
 // Robolectric: unduh android-all lewat Gradle (lebih andal dan ter-cache) lalu jalankan tes dalam mode offline.
-val robolectricJars: Configuration by configurations.creating { isTransitive = false }
+// Satu konfigurasi per versi, supaya Gradle tidak "memilih versi tertinggi" saja.
+val robolectric34: Configuration by configurations.creating { isTransitive = false }
+val robolectric35: Configuration by configurations.creating { isTransitive = false }
 
 dependencies {
-    robolectricJars("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
-    robolectricJars("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
+    robolectric34("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectric35("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
 }
 
 val copyRobolectricJars by tasks.registering(Copy::class) {
-    from(robolectricJars)
+    from(robolectric34)
+    from(robolectric35)
     into(layout.buildDirectory.dir("robolectric-jars"))
 }
 
