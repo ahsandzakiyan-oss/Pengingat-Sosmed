@@ -317,8 +317,4 @@
     <string name="widget_name">Apps today</string>
     <string name="widget_desc">Your most-used apps today. Tap a bar to see that app\'s time.</string>
     <string name="widget_need_access">Allow Usage access in LessAddiction to show this widget.</string>
-    <string name="widget_text_color">Widget text</string>
-    <string name="widget_text_dark">Dark</string>
-    <string name="widget_text_light">Light</string>
-    <string name="widget_text_desc">The widget has no background: pick dark text for a light wallpaper, light text for a dark one. To add it: long-press the home screen → Widgets → LessAddiction.</string>
 </resources>

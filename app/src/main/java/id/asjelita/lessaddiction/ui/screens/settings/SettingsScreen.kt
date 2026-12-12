@@ -264,16 +264,6 @@ fun SettingsScreen(onBackup: () -> Unit, vm: SettingsViewModel = viewModel(facto
                 onSelect = { vm.setTheme(it) },
             )
             Spacer(Modifier.height(18.dp))
-            Text(stringResource(R.string.widget_text_color), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
-            Spacer(Modifier.height(8.dp))
-            ChoiceRow(
-                options = listOf(true to stringResource(R.string.widget_text_dark), false to stringResource(R.string.widget_text_light)),
-                selected = s.widgetDarkText,
-                onSelect = { vm.setWidgetDarkText(it) },
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(stringResource(R.string.widget_text_desc), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
-            Spacer(Modifier.height(18.dp))
             Text(stringResource(R.string.section_language), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
             Spacer(Modifier.height(8.dp))
             if (AppLanguage.supported) {

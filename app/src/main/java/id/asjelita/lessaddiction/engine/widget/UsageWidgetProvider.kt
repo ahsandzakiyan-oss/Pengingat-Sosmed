@@ -79,6 +79,7 @@ class UsageWidgetProvider : AppWidgetProvider() {
         private const val EXTRA_INDEX = "index"
         private const val PREFS = "widget"
         private const val SLOTS = 7
+        private val GRAY = Color.parseColor("#A3A3A3")
 
         /** Perbarui semua widget yang terpasang (dipanggil aplikasi dan layanan secara berkala). */
         fun refreshAll(context: Context) {
@@ -96,10 +97,10 @@ class UsageWidgetProvider : AppWidgetProvider() {
             val manager = AppWidgetManager.getInstance(ctx) ?: return
             val c = (ctx as LessAddictionApp).container
             val settings = c.settings.current()
-            val dark = settings.widgetDarkText
-            val textColor = if (dark) Color.parseColor("#0A0A0A") else Color.WHITE
-            val mutedText = if (dark) Color.parseColor("#757575") else Color.parseColor("#D0D0D0")
-            val barMuted = if (dark) Color.parseColor("#A3A3A3") else Color.parseColor("#8C8C8C")
+            // Dua warna saja: putih (yang dipilih) dan abu-abu (sisanya).
+            val textColor = Color.WHITE
+            val mutedText = GRAY
+            val barMuted = GRAY
 
             val access = c.usageReader.hasAccess()
             val snap = if (access) c.usageReader.readToday(settings.socialApps) else null

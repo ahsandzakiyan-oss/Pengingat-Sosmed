@@ -16,8 +16,6 @@ data class AppSettings(
     val reminderOverlay: Boolean = true,
     /** Blokir situs lewat VPN lokal (Fase 4). */
     val siteBlockingEnabled: Boolean = false,
-    /** Teks widget gelap (untuk wallpaper terang) atau terang (untuk wallpaper gelap). */
-    val widgetDarkText: Boolean = true,
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */

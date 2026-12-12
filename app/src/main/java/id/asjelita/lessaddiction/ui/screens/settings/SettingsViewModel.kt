@@ -72,10 +72,6 @@ class SettingsViewModel(
 
     fun setInterval(min: Int) = viewModelScope.launch { repo.setInterval(min) }
     fun setReminderOverlay(on: Boolean) = viewModelScope.launch { repo.setReminderOverlay(on) }
-    fun setWidgetDarkText(on: Boolean) = viewModelScope.launch {
-        repo.setWidgetDarkText(on)
-        id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider.refreshAll(app)
-    }
     fun setDailyLimit(min: Int) = viewModelScope.launch { repo.setDailyLimit(min) }
     fun setSocialApp(pkg: String, counted: Boolean) = viewModelScope.launch { repo.setSocialApp(pkg, counted) }
 

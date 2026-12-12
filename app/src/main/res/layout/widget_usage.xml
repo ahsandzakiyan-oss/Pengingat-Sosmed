@@ -16,7 +16,7 @@
         android:includeFontPadding="false"
         android:maxLines="1"
         android:text="—"
-        android:textColor="#0A0A0A"
+        android:textColor="#FFFFFF"
         android:textSize="34sp" />
 
     <TextView
@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
         android:maxLines="1"
-        android:textColor="#757575"
+        android:textColor="#A3A3A3"
         android:textSize="14sp" />
 
     <ImageView
@@ -33,7 +33,7 @@
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginTop="6dp"
-        android:background="#33808080" />
+        android:background="#66A3A3A3" />
 
     <LinearLayout
         android:id="@+id/bars_row"
@@ -104,7 +104,7 @@
         android:id="@+id/line_bottom"
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="#33808080" />
+        android:background="#66A3A3A3" />
 
     <LinearLayout
         android:id="@+id/icons_row"
@@ -201,7 +201,7 @@
         android:id="@+id/widget_message"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="#757575"
+        android:textColor="#A3A3A3"
         android:textSize="13sp"
         android:visibility="gone" />
 </LinearLayout>

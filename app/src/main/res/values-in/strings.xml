@@ -317,8 +317,4 @@
     <string name="widget_name">Aplikasi hari ini</string>
     <string name="widget_desc">Aplikasi yang paling sering dibuka hari ini. Ketuk batang untuk melihat waktunya.</string>
     <string name="widget_need_access">Izinkan Akses penggunaan di LessAddiction untuk menampilkan widget ini.</string>
-    <string name="widget_text_color">Teks widget</string>
-    <string name="widget_text_dark">Gelap</string>
-    <string name="widget_text_light">Terang</string>
-    <string name="widget_text_desc">Widget tanpa latar belakang: pilih teks gelap untuk wallpaper terang, teks terang untuk wallpaper gelap. Cara memasang: tekan lama layar utama → Widget → LessAddiction.</string>
 </resources>
