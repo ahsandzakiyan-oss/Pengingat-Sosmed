@@ -99,6 +99,7 @@ val robolectricJars: Configuration by configurations.creating { isTransitive = f
 
 dependencies {
     robolectricJars("org.robolectric:android-all-instrumented:14-robolectric-10818077-i7")
+    robolectricJars("org.robolectric:android-all-instrumented:15-robolectric-12650502-i7")
 }
 
 val copyRobolectricJars by tasks.registering(Copy::class) {
