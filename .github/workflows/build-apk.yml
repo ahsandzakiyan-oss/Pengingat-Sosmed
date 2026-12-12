@@ -44,6 +44,8 @@ jobs:
       - name: Ringkasan tes dan lint
         if: always()
         run: |
+          echo "::notice::robolectric-jars: $(ls -la app/build/robolectric-jars 2>&1 | tr '\n' ' ')"
+          echo "::notice::copy task: $(grep -i 'copyRobolectric' build.log | head -3 | tr '\n' ' ')"
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
           tests = fails = 0
