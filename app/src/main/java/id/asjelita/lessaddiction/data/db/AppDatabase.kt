@@ -32,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun focus(): FocusDao
     abstract fun websites(): WebsiteDao
     abstract fun allowlists(): AllowlistDao
+    abstract fun usageHistory(): UsageHistoryDao
 
     companion object {
         /** Versi 1 → 2: target sesi, jeda jadwal, dan riwayat jeda. Data lama tetap aman. */

@@ -3,6 +3,8 @@ package id.asjelita.lessaddiction
 import android.app.Application
 import id.asjelita.lessaddiction.data.allowlist.AllowlistRepository
 import id.asjelita.lessaddiction.data.apps.InstalledAppsRepository
+import id.asjelita.lessaddiction.data.backup.BackupRepository
+import id.asjelita.lessaddiction.data.usage.UsageHistoryRecorder
 import id.asjelita.lessaddiction.data.websites.WebsiteRepository
 import id.asjelita.lessaddiction.data.block.BlockRepository
 import id.asjelita.lessaddiction.data.blocking.BlockingStateRepository
@@ -13,7 +15,7 @@ import id.asjelita.lessaddiction.data.settings.SettingsRepository
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
 
 /** Dependensi aplikasi dibuat sekali di sini (DI manual, tanpa library tambahan). */
-class AppContainer(app: Application) {
+class AppContainer(private val app: Application) {
     val settings = SettingsRepository(app)
     val usageReader = UsageReader(app)
     val database: AppDatabase by lazy { AppDatabase.create(app) }
@@ -23,6 +25,8 @@ class AppContainer(app: Application) {
     val schedules: ScheduleRepository by lazy { ScheduleRepository(database) }
     val websites: WebsiteRepository by lazy { WebsiteRepository(database) }
     val allowlists: AllowlistRepository by lazy { AllowlistRepository(database) }
+    val backups: BackupRepository by lazy { BackupRepository(app, this) }
+    val usageHistory: UsageHistoryRecorder by lazy { UsageHistoryRecorder(database, usageReader) }
     val blockingState: BlockingStateRepository by lazy { BlockingStateRepository(settings, blocks, database) }
 }
 

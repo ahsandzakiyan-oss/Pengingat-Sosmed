@@ -8,12 +8,15 @@ import android.content.pm.PackageManager
 import id.asjelita.lessaddiction.domain.model.AppUsage
 import id.asjelita.lessaddiction.domain.model.KnownApps
 import id.asjelita.lessaddiction.domain.model.UsageSnapshot
+import id.asjelita.lessaddiction.domain.usage.RawEvent
+import id.asjelita.lessaddiction.domain.usage.UsageAccumulator
 import id.asjelita.lessaddiction.engine.Permissions
-import java.util.Calendar
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * Membaca pemakaian hari ini dari UsageStatsManager (izin Akses penggunaan).
+ * Membaca pemakaian dari UsageStatsManager (izin Akses penggunaan).
  * Semua waktu di sini adalah pemakaian asli perangkat, bukan perkiraan.
  */
 class UsageReader(context: Context) {
@@ -24,74 +27,44 @@ class UsageReader(context: Context) {
 
     fun hasAccess(): Boolean = Permissions.hasUsageAccess(ctx)
 
-    fun readToday(social: Set<String>): UsageSnapshot {
+    fun readToday(social: Set<String>): UsageSnapshot = read(startOfToday(), System.currentTimeMillis(), social)
+
+    /** Pemakaian dalam rentang [begin, end). */
+    fun read(begin: Long, end: Long, social: Set<String>): UsageSnapshot {
         if (!hasAccess()) return UsageSnapshot()
-        val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
-            ?: return UsageSnapshot()
-        val now = System.currentTimeMillis()
-        val events = usm.queryEvents(startOfToday(), now) ?: return UsageSnapshot()
+        val acc = UsageAccumulator(social, begin)
+        feed(acc, end)
+        return toSnapshot(acc, end)
+    }
+
+    /** Mengumpankan event baru sejak [UsageAccumulator.readUntil] sampai [until]. */
+    fun feed(acc: UsageAccumulator, until: Long) {
+        val usm = ctx.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager ?: return
+        if (until <= acc.readUntil) return
+        val events = usm.queryEvents(acc.readUntil, until) ?: return
         val e = UsageEvents.Event()
-
-        val perApp = HashMap<String, Long>()
-        var fg: String? = null
-        var fgStart = 0L
-        var streakStart = 0L
-        var lastSocialEnd = 0L
-
-        fun close(t: Long) {
-            val pkg = fg ?: return
-            val ms = t - fgStart
-            if (ms > 0) perApp[pkg] = (perApp[pkg] ?: 0L) + ms
-            if (pkg in social) lastSocialEnd = t
-            fg = null
-        }
-
         while (events.hasNextEvent()) {
             events.getNextEvent(e)
             val pkg = e.packageName ?: continue
-            val t = e.timeStamp
-            when (e.eventType) {
-                RESUMED -> {
-                    if (pkg == fg) continue
-                    close(t)
-                    fg = pkg
-                    fgStart = t
-                    if (pkg in social && (streakStart == 0L || t - lastSocialEnd > SESSION_GAP_MS)) {
-                        streakStart = t
-                    }
-                }
-                PAUSED, STOPPED -> if (pkg == fg) close(t)
-                SCREEN_OFF, KEYGUARD_SHOWN, SHUTDOWN -> {
-                    close(t)
-                    streakStart = 0L // layar mati = sesi selesai
-                }
-            }
+            acc.feed(RawEvent(e.eventType, pkg, e.timeStamp))
         }
+        acc.readUntil = until
+    }
 
-        val current = fg
-        var sessionMs = 0L
-        var sessionStart = 0L
-        if (current != null) {
-            perApp[current] = (perApp[current] ?: 0L) + (now - fgStart)
-            if (current in social && streakStart > 0) {
-                sessionStart = streakStart
-                sessionMs = now - streakStart
-            }
-        }
-
+    fun toSnapshot(acc: UsageAccumulator, now: Long): UsageSnapshot {
+        val a = acc.snapshot(now)
         val ignored = launchers + setOf("com.android.systemui", ctx.packageName)
-        val apps = perApp
+        val apps = a.perApp
             .filter { (pkg, ms) -> ms >= 1_000 && pkg !in ignored }
-            .map { (pkg, ms) -> AppUsage(pkg, labelFor(pkg), ms, pkg in social) }
+            .map { (pkg, ms) -> AppUsage(pkg, labelFor(pkg), ms, isSocial = pkg in acc.social) }
             .sortedByDescending { it.durationMs }
-
         return UsageSnapshot(
             apps = apps,
             screenTimeMs = apps.sumOf { it.durationMs },
             socialMs = apps.filter { it.isSocial }.sumOf { it.durationMs },
-            sessionMs = sessionMs,
-            sessionStart = sessionStart,
-            currentPackage = current,
+            sessionMs = a.sessionMs,
+            sessionStart = a.sessionStart,
+            currentPackage = a.current,
         )
     }
 
@@ -118,22 +91,15 @@ class UsageReader(context: Context) {
     }
 
     companion object {
-        /** Jeda maksimum antar-aplikasi sosmed yang masih dihitung satu sesi. */
-        const val SESSION_GAP_MS = 90_000L
+        fun startOfToday(): Long = startOfDay(LocalDate.now())
 
-        // Kode jenis event UsageEvents
-        private const val RESUMED = 1
-        private const val PAUSED = 2
-        private const val SCREEN_OFF = 16
-        private const val KEYGUARD_SHOWN = 17
-        private const val STOPPED = 23
-        private const val SHUTDOWN = 26
-
-        fun startOfToday(): Long = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, 0)
-            set(Calendar.MINUTE, 0)
-            set(Calendar.SECOND, 0)
-            set(Calendar.MILLISECOND, 0)
-        }.timeInMillis
+        fun startOfDay(date: LocalDate): Long =
+            date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
     }
+}
+
+/** Menandai aplikasi sosmed dan menghitung total sosmed. */
+fun UsageSnapshot.markSocial(social: Set<String>): UsageSnapshot {
+    val marked = apps.map { it.copy(isSocial = it.packageName in social) }
+    return copy(apps = marked, socialMs = marked.filter { it.isSocial }.sumOf { it.durationMs })
 }

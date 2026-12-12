@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import id.asjelita.lessaddiction.ui.components.AccessibilityDisclosureDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -59,7 +61,7 @@ private const val CUSTOM = -1
 private val LIMITS = listOf(30, 45, 60, 90, 120, 180, 240)
 
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)) {
+fun SettingsScreen(onBackup: () -> Unit, vm: SettingsViewModel = viewModel(factory = SettingsViewModel.Factory)) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val res = ctx.resources
@@ -284,8 +286,8 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
         SectionLabel(stringResource(R.string.section_data))
         LaCard(padding = 8.dp) {
             Column(Modifier.padding(horizontal = 10.dp)) {
-                FeatureRow(R.drawable.ic_backup, stringResource(R.string.backup_title), stringResource(R.string.coming_in_phase, 5)) {
-                    PhaseBadge(5)
+                FeatureRow(R.drawable.ic_backup, stringResource(R.string.backup_title), stringResource(R.string.backup_file_desc), onClick = onBackup) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = La.colors.textSecondary)
                 }
             }
         }

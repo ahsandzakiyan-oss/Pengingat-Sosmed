@@ -23,6 +23,9 @@ interface BlockedAppDao {
 
     @Query("DELETE FROM blocked_apps WHERE packageName = :pkg")
     suspend fun delete(pkg: String)
+
+    @Query("DELETE FROM blocked_apps")
+    suspend fun clear()
 }
 
 @Dao
@@ -32,6 +35,32 @@ interface BlockEventDao {
 
     @Query("SELECT COUNT(*) FROM block_events WHERE time >= :since")
     fun observeCountSince(since: Long): Flow<Int>
+
+    @Query("SELECT * FROM block_events WHERE time >= :since ORDER BY time DESC LIMIT 2000")
+    fun observeSince(since: Long): Flow<List<BlockEventEntity>>
+
+    /** Riwayat blokir disimpan 90 hari. */
+    @Query("DELETE FROM block_events WHERE time < :before")
+    suspend fun deleteBefore(before: Long)
+}
+
+@Dao
+interface UsageHistoryDao {
+    @Upsert
+    suspend fun upsert(rows: List<UsageHistoryEntity>)
+
+    @Query("SELECT COUNT(*) FROM usage_history WHERE day = :day")
+    suspend fun countDay(day: Long): Int
+
+    @Query("SELECT * FROM usage_history WHERE day >= :from AND day < :to")
+    fun observeRange(from: Long, to: Long): Flow<List<UsageHistoryEntity>>
+
+    @Query("SELECT MIN(day) FROM usage_history")
+    fun observeFirstDay(): Flow<Long?>
+
+    /** Riwayat pemakaian disimpan 400 hari. */
+    @Query("DELETE FROM usage_history WHERE day < :before")
+    suspend fun deleteBefore(before: Long)
 }
 
 data class ScheduleWithDetails(
@@ -60,6 +89,9 @@ abstract class ScheduleDao {
 
     @Query("DELETE FROM schedules WHERE id = :id")
     abstract suspend fun delete(id: Long)
+
+    @Query("DELETE FROM schedules")
+    abstract suspend fun clear()
 
     @Query("DELETE FROM schedule_days WHERE scheduleId = :id")
     abstract suspend fun clearDays(id: Long)
@@ -132,6 +164,9 @@ abstract class FocusDao {
 
     @Query("SELECT * FROM focus_sessions WHERE startedAt >= :since OR endedAt IS NULL")
     abstract fun observeSince(since: Long): Flow<List<FocusSessionEntity>>
+
+    @Query("SELECT * FROM focus_sessions WHERE plannedEndAt >= :since ORDER BY startedAt DESC")
+    abstract fun observeOverlapping(since: Long): Flow<List<FocusSessionEntity>>
 }
 
 @Dao
@@ -150,6 +185,9 @@ interface WebsiteDao {
 
     @Query("DELETE FROM blocked_websites WHERE id = :id")
     suspend fun delete(id: Long)
+
+    @Query("DELETE FROM blocked_websites")
+    suspend fun clear()
 }
 
 data class AllowlistWithApps(
@@ -176,6 +214,9 @@ abstract class AllowlistDao {
 
     @Query("DELETE FROM allowlists WHERE id = :id")
     abstract suspend fun delete(id: Long)
+
+    @Query("DELETE FROM allowlists")
+    abstract suspend fun clear()
 
     @Query("UPDATE schedules SET allowlistId = NULL WHERE allowlistId = :id")
     abstract suspend fun detachFromSchedules(id: Long)

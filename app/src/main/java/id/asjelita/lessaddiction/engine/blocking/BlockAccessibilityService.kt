@@ -42,6 +42,7 @@ class BlockAccessibilityService : AccessibilityService() {
     @Volatile private var lastPkg: String? = null
     @Volatile private var lastAt = 0L
     private lateinit var notifier: SessionNotifier
+    private val power by lazy { getSystemService(POWER_SERVICE) as android.os.PowerManager }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
@@ -79,6 +80,10 @@ class BlockAccessibilityService : AccessibilityService() {
             notifier.sessionDone(s)
         }
         notifier.update(state.activeSession)
+        c.usageHistory.backfill() // paling sering sekali per jam
+
+        // Layar mati: tidak perlu memeriksa aplikasi yang sedang terbuka.
+        if (!power.isInteractive) return
 
         val fg = foreground ?: return
         if (fg in essentials || fg == packageName) return

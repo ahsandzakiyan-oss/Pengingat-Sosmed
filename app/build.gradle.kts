@@ -13,8 +13,8 @@ android {
         applicationId = "id.asjelita.lessaddiction"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "0.4.0-fase4"
+        versionCode = 5
+        versionName = "0.5.0-fase5"
     }
 
     signingConfigs {

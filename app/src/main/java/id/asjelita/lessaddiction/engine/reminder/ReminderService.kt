@@ -17,6 +17,7 @@ import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.engine.Permissions
 import id.asjelita.lessaddiction.engine.analytics.Durations
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
+import id.asjelita.lessaddiction.domain.usage.UsageAccumulator
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -38,6 +39,7 @@ class ReminderService : Service() {
     private var loop: Job? = null
 
     private lateinit var overlay: ReminderOverlay
+    private var acc: UsageAccumulator? = null
 
     override fun onCreate() {
         super.onCreate()
@@ -86,7 +88,14 @@ class ReminderService : Service() {
         val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
         if (!pm.isInteractive) return // layar mati: hemat baterai
 
-        val snap = container.usageReader.readToday(settings.socialApps)
+        // Baca hanya event baru sejak pemeriksaan sebelumnya (hemat baterai); mulai ulang tiap hari baru.
+        val dayStart = UsageReader.startOfToday()
+        val reader = container.usageReader
+        val a = acc?.takeIf { it.begin == dayStart && it.social == settings.socialApps }
+            ?: UsageAccumulator(settings.socialApps, dayStart).also { acc = it }
+        val now = System.currentTimeMillis()
+        reader.feed(a, now)
+        val snap = reader.toSnapshot(a, now)
 
         // Tutup overlay bila pengguna sudah meninggalkan aplikasi sosmed.
         if (overlay.isShowing && (snap.currentPackage == null || snap.currentPackage !in settings.socialApps)) {

@@ -30,6 +30,7 @@ import androidx.navigation.compose.rememberNavController
 import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistEditorScreen
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistsScreen
+import id.asjelita.lessaddiction.ui.screens.backup.BackupScreen
 import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
 import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
 import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
@@ -127,7 +128,8 @@ fun LessAddictionNavHost() {
                 ScheduleEditorScreen(id = entry.arguments?.getLong("id") ?: 0L, onClose = { nav.popBackStack() })
             }
             composable(Dest.INSIGHTS.route) { InsightsScreen() }
-            composable(Dest.SETTINGS.route) { SettingsScreen() }
+            composable(Dest.SETTINGS.route) { SettingsScreen(onBackup = { nav.navigate("backup") }) }
+            composable("backup") { BackupScreen(onBack = { nav.popBackStack() }) }
         }
     }
 }

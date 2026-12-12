@@ -24,6 +24,10 @@ object TimeFormat {
         DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale)
             .format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
 
+    fun date(ms: Long, locale: Locale): String =
+        DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM).withLocale(locale)
+            .format(Instant.ofEpochMilli(ms).atZone(ZoneId.systemDefault()))
+
     /** Hitung mundur "1:05:09" atau "25:09". */
     fun countdown(ms: Long): String {
         val total = (ms.coerceAtLeast(0) + 999) / 1000

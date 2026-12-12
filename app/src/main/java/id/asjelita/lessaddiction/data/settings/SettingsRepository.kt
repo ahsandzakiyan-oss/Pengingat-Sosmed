@@ -61,6 +61,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBlockingActive(on: Boolean) = context.dataStore.edit { it[Keys.BLOCKING] = on }
     suspend fun setReminderOverlay(on: Boolean) = context.dataStore.edit { it[Keys.OVERLAY] = on }
     suspend fun setSiteBlocking(on: Boolean) = context.dataStore.edit { it[Keys.SITES] = on }
+    suspend fun setSocialApps(apps: Set<String>) = context.dataStore.edit { it[Keys.SOCIAL] = apps }
     suspend fun setSocialApp(pkg: String, counted: Boolean) = context.dataStore.edit { p ->
         val now = p[Keys.SOCIAL] ?: KnownApps.defaultSelection
         p[Keys.SOCIAL] = if (counted) now + pkg else now - pkg
