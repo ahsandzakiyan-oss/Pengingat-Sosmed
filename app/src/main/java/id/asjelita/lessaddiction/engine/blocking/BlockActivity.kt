@@ -1,0 +1,115 @@
+package id.asjelita.lessaddiction.engine.blocking
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.asjelita.lessaddiction.LessAddictionApp
+import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.domain.model.AppSettings
+import id.asjelita.lessaddiction.ui.components.IconBubble
+import id.asjelita.lessaddiction.ui.components.LaButton
+import id.asjelita.lessaddiction.ui.theme.La
+import id.asjelita.lessaddiction.ui.theme.LessAddictionTheme
+
+/** Layar yang muncul saat aplikasi yang diblokir dibuka. */
+class BlockActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = goHome()
+        })
+        val container = (application as LessAddictionApp).container
+        val pkg = intent.getStringExtra(EXTRA_PKG).orEmpty()
+        val label = container.usageReader.labelFor(pkg)
+
+        setContent {
+            val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            LessAddictionTheme(settings.themeMode) {
+                Column(
+                    Modifier
+                        .fillMaxSize()
+                        .background(La.colors.background)
+                        .systemBarsPadding()
+                        .padding(horizontal = 28.dp),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    IconBubble(R.drawable.ic_block, size = 76.dp)
+                    Spacer(Modifier.height(28.dp))
+                    Text(
+                        stringResource(R.string.blocked_title, label),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = La.colors.textPrimary,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Text(
+                        stringResource(R.string.blocked_desc),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = La.colors.textSecondary,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(36.dp))
+                    LaButton(stringResource(R.string.blocked_home), onClick = { goHome() }, modifier = Modifier.fillMaxWidth())
+                    Spacer(Modifier.height(18.dp))
+                    Text(
+                        stringResource(R.string.blocked_emergency_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = La.colors.textSecondary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun goHome() {
+        startActivity(
+            Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+        finish()
+    }
+
+    companion object {
+        private const val EXTRA_PKG = "pkg"
+
+        fun show(ctx: Context, pkg: String) {
+            ctx.startActivity(
+                Intent(ctx, BlockActivity::class.java)
+                    .putExtra(EXTRA_PKG, pkg)
+                    .addFlags(
+                        Intent.FLAG_ACTIVITY_NEW_TASK or
+                            Intent.FLAG_ACTIVITY_CLEAR_TASK or
+                            Intent.FLAG_ACTIVITY_NO_ANIMATION or
+                            Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS,
+                    ),
+            )
+        }
+    }
+}

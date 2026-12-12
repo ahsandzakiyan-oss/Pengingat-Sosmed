@@ -9,6 +9,9 @@ data class AppSettings(
     val reminderIntervalMin: Int = 15,
     val dailyLimitMin: Int = 60,
     val socialApps: Set<String> = KnownApps.defaultSelection,
+    val onboardingDone: Boolean = false,
+    /** Saklar "Blokir sekarang". Di Fase 3 ditambah Blokir Cepat dan jadwal. */
+    val blockingActive: Boolean = false,
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */

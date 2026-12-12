@@ -3,7 +3,7 @@
 *Less distraction. More life.* Aplikasi Android untuk mengurangi distraksi HP,
 penerus **Pengingat Sosmed**.
 
-Kotlin · Jetpack Compose · Material 3 · MVVM · DataStore (Room menyusul di Fase 2).
+Kotlin · Jetpack Compose · Material 3 · MVVM · Room · DataStore.
 
 ## Struktur
 
@@ -11,11 +11,11 @@ Kotlin · Jetpack Compose · Material 3 · MVVM · DataStore (Room menyusul di F
 app/src/main/java/id/asjelita/lessaddiction/
   ui/            tema, komponen, navigasi, 5 layar (Home, Block, Schedule, Insights, Settings)
   domain/        model data
-  data/          penyimpanan (DataStore; Room di Fase 2)
+  data/          Room (db/), daftar blokir, aplikasi terpasang, DataStore (settings/)
   engine/
     analytics/   pembaca data penggunaan Android
     reminder/    layanan pengingat sosmed (dari Pengingat Sosmed)
-    blocking/    blokir aplikasi lewat Aksesibilitas (Fase 2)
+    blocking/    blokir aplikasi lewat Aksesibilitas + layar blokir
     scheduling/  jadwal, Quick Block, Strict Mode, jeda (Fase 3)
 ```
 

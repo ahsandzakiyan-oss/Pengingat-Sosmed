@@ -1,0 +1,102 @@
+package id.asjelita.lessaddiction.data.db
+
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+/*
+ * Skema database LessAddiction. Semua tabel dibuat sekarang supaya fase berikutnya
+ * tidak perlu mengubah struktur (dan data pengguna aman). Pengaturan aplikasi
+ * disimpan di DataStore, bukan di tabel.
+ */
+
+/** Aplikasi di daftar blokir. [enabled] = aturan ini sedang dipakai atau tidak. */
+@Entity(tableName = "blocked_apps")
+data class BlockedAppEntity(
+    @PrimaryKey val packageName: String,
+    val label: String,
+    val enabled: Boolean = true,
+    val addedAt: Long,
+)
+
+/** Domain situs yang diblokir (dipakai di Fase 4). */
+@Entity(tableName = "blocked_websites", indices = [Index(value = ["domain"], unique = true)])
+data class BlockedWebsiteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val domain: String,
+    val category: String = "",
+    val enabled: Boolean = true,
+    val addedAt: Long,
+)
+
+/** Jadwal blokir otomatis (Fase 3). Menit sejak tengah malam; end < start berarti melewati tengah malam. */
+@Entity(tableName = "schedules")
+data class ScheduleEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val startMinute: Int,
+    val endMinute: Int,
+    val enabled: Boolean = true,
+    val allowlistId: Long? = null,
+    val createdAt: Long,
+)
+
+/** Hari aktif jadwal. dayOfWeek: 1 = Senin … 7 = Minggu (ISO). */
+@Entity(
+    tableName = "schedule_days",
+    primaryKeys = ["scheduleId", "dayOfWeek"],
+    indices = [Index("scheduleId")],
+    foreignKeys = [ForeignKey(entity = ScheduleEntity::class, parentColumns = ["id"], childColumns = ["scheduleId"], onDelete = ForeignKey.CASCADE)],
+)
+data class ScheduleDayEntity(val scheduleId: Long, val dayOfWeek: Int)
+
+/** Target jadwal: aplikasi (kind = APP, value = paket) atau situs (kind = WEBSITE, value = domain). */
+@Entity(
+    tableName = "schedule_targets",
+    primaryKeys = ["scheduleId", "kind", "value"],
+    indices = [Index("scheduleId")],
+    foreignKeys = [ForeignKey(entity = ScheduleEntity::class, parentColumns = ["id"], childColumns = ["scheduleId"], onDelete = ForeignKey.CASCADE)],
+)
+data class ScheduleTargetEntity(val scheduleId: Long, val kind: String, val value: String)
+
+/** Daftar aplikasi yang tetap boleh dibuka saat blokir (Fase 4). */
+@Entity(tableName = "allowlists")
+data class AllowlistEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val createdAt: Long,
+)
+
+@Entity(
+    tableName = "allowlist_apps",
+    primaryKeys = ["allowlistId", "packageName"],
+    indices = [Index("allowlistId")],
+    foreignKeys = [ForeignKey(entity = AllowlistEntity::class, parentColumns = ["id"], childColumns = ["allowlistId"], onDelete = ForeignKey.CASCADE)],
+)
+data class AllowlistAppEntity(val allowlistId: Long, val packageName: String)
+
+/** Sesi fokus / Blokir Cepat (Fase 3). kind: QUICK, FOCUS, SCHEDULE. */
+@Entity(tableName = "focus_sessions", indices = [Index("startedAt")])
+data class FocusSessionEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val kind: String,
+    val startedAt: Long,
+    val plannedEndAt: Long,
+    val endedAt: Long? = null,
+    val strict: Boolean = false,
+    val completed: Boolean = false,
+)
+
+/** Ringkasan pemakaian per hari per aplikasi, untuk grafik bulanan (Fase 5). day = awal hari (epoch ms). */
+@Entity(tableName = "usage_history", primaryKeys = ["day", "packageName"])
+data class UsageHistoryEntity(val day: Long, val packageName: String, val durationMs: Long)
+
+/** Riwayat blokir: setiap kali layar blokir ditampilkan. source: MANUAL, QUICK, FOCUS, SCHEDULE. */
+@Entity(tableName = "block_events", indices = [Index("time")])
+data class BlockEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val time: Long,
+    val packageName: String,
+    val source: String,
+)

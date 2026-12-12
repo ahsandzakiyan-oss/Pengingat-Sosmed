@@ -18,7 +18,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import id.asjelita.lessaddiction.engine.blocking.BlockAccessibilityService
+import id.asjelita.lessaddiction.ui.components.AccessibilityDisclosureDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -54,6 +58,17 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
     val res = ctx.resources
     val s = state.settings
     val p = state.permissions
+
+    var showDisclosure by remember { mutableStateOf(false) }
+    if (showDisclosure) {
+        AccessibilityDisclosureDialog(
+            onAgree = {
+                showDisclosure = false
+                BlockAccessibilityService.openSettings(ctx)
+            },
+            onDismiss = { showDisclosure = false },
+        )
+    }
 
     LifecycleResumeEffect(Unit) {
         vm.refreshPermissions()
@@ -140,8 +155,8 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
                     ctx.startActivity(Permissions.appInfoIntent(ctx))
                 }
                 Divider()
-                FeatureRow(R.drawable.ic_block, stringResource(R.string.perm_accessibility), stringResource(R.string.block_apps_empty_desc)) {
-                    PhaseBadge(2)
+                PermissionRow(R.drawable.ic_block, R.string.perm_accessibility, R.string.perm_accessibility_desc, p.accessibility) {
+                    showDisclosure = true
                 }
                 Divider()
                 FeatureRow(R.drawable.ic_globe, stringResource(R.string.perm_vpn), stringResource(R.string.block_sites_empty_desc)) {

@@ -7,7 +7,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import id.asjelita.lessaddiction.data.settings.SettingsRepository
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
-import id.asjelita.lessaddiction.ui.common.container
+import android.app.Application
+import id.asjelita.lessaddiction.data.block.BlockRepository
+import id.asjelita.lessaddiction.engine.blocking.BlockAccessibilityService
+import id.asjelita.lessaddiction.ui.common.app
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -28,21 +31,26 @@ data class HomeUiState(
     val dailyLimitMin: Int = 60,
     val reminderEnabled: Boolean = false,
     val intervalMin: Int = 15,
+    val blockedCount: Int = 0,
+    val blockingActive: Boolean = false,
+    val accessibilityOn: Boolean = false,
 )
 
 class HomeViewModel(
+    private val app: Application,
     private val settings: SettingsRepository,
     private val reader: UsageReader,
+    blocks: BlockRepository,
 ) : ViewModel() {
 
     private val ticks = MutableStateFlow(0)
 
     @OptIn(ExperimentalCoroutinesApi::class)
-    val state: StateFlow<HomeUiState> = combine(settings.settings, ticks) { s, _ -> s }
-        .flatMapLatest { s ->
+    val state: StateFlow<HomeUiState> = combine(settings.settings, blocks.enabledPackages, ticks) { s, pkgs, _ -> s to pkgs.size }
+        .flatMapLatest { (s, count) ->
             flow {
                 while (true) {
-                    emit(build(s))
+                    emit(build(s, count))
                     delay(30_000)
                 }
             }
@@ -54,7 +62,7 @@ class HomeViewModel(
         ticks.value = ticks.value + 1
     }
 
-    private fun build(s: AppSettings): HomeUiState {
+    private fun build(s: AppSettings, blockedCount: Int): HomeUiState {
         val access = reader.hasAccess()
         val snap = if (access) reader.readToday(s.socialApps) else null
         return HomeUiState(
@@ -65,14 +73,17 @@ class HomeViewModel(
             dailyLimitMin = s.dailyLimitMin,
             reminderEnabled = s.reminderEnabled,
             intervalMin = s.reminderIntervalMin,
+            blockedCount = blockedCount,
+            blockingActive = s.blockingActive,
+            accessibilityOn = BlockAccessibilityService.isEnabled(app),
         )
     }
 
     companion object {
         val Factory = viewModelFactory {
             initializer {
-                val c = container()
-                HomeViewModel(c.settings, c.usageReader)
+                val a = app()
+                HomeViewModel(a, a.container.settings, a.container.usageReader, a.container.blocks)
             }
         }
     }

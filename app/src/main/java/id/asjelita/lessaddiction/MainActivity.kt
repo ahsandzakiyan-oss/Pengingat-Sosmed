@@ -7,14 +7,22 @@ import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.engine.reminder.ReminderService
 import id.asjelita.lessaddiction.ui.navigation.LessAddictionNavHost
+import id.asjelita.lessaddiction.ui.screens.onboarding.OnboardingScreen
+import id.asjelita.lessaddiction.ui.theme.La
 import id.asjelita.lessaddiction.ui.theme.LessAddictionTheme
 import id.asjelita.lessaddiction.ui.theme.isDark
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
@@ -25,9 +33,13 @@ class MainActivity : ComponentActivity() {
         ReminderService.createChannels(this)
         val repo = (application as LessAddictionApp).container.settings
 
+        val settingsFlow = repo.settings.map<AppSettings, AppSettings?> { it }
+
         setContent {
-            val settings by repo.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            val loaded by settingsFlow.collectAsStateWithLifecycle(initialValue = null)
+            val settings = loaded ?: AppSettings()
             val dark = isDark(settings.themeMode)
+            val scope = rememberCoroutineScope()
             DisposableEffect(dark) {
                 val style = if (dark) {
                     SystemBarStyle.dark(Color.TRANSPARENT)
@@ -38,7 +50,11 @@ class MainActivity : ComponentActivity() {
                 onDispose {}
             }
             LessAddictionTheme(settings.themeMode) {
-                LessAddictionNavHost()
+                when {
+                    loaded == null -> Box(Modifier.fillMaxSize().background(La.colors.background))
+                    !settings.onboardingDone -> OnboardingScreen(onFinish = { scope.launch { repo.setOnboardingDone() } })
+                    else -> LessAddictionNavHost()
+                }
             }
         }
     }

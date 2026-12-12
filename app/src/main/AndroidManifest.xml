@@ -44,6 +44,28 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".engine.blocking.BlockActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:noHistory="true" />
+
+        <!-- Mesin blokir aplikasi. Hanya membaca nama aplikasi yang dibuka, bukan isi layar. -->
+        <service
+            android:name=".engine.blocking.BlockAccessibilityService"
+            android:exported="true"
+            android:label="@string/app_name"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
+
         <service
             android:name=".engine.reminder.ReminderService"
             android:exported="false"

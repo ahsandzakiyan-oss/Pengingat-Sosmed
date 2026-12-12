@@ -31,6 +31,7 @@ import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
 import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
 import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
+import id.asjelita.lessaddiction.ui.screens.picker.AppPickerScreen
 import id.asjelita.lessaddiction.ui.screens.schedule.ScheduleScreen
 import id.asjelita.lessaddiction.ui.screens.settings.SettingsScreen
 import id.asjelita.lessaddiction.ui.theme.La
@@ -42,6 +43,8 @@ enum class Dest(val route: String, @StringRes val label: Int, @DrawableRes val i
     INSIGHTS("insights", R.string.nav_insights, R.drawable.ic_insights),
     SETTINGS("settings", R.string.nav_settings, R.drawable.ic_settings),
 }
+
+const val PICK_APPS = "pick_apps"
 
 @Composable
 fun LessAddictionNavHost() {
@@ -57,10 +60,12 @@ fun LessAddictionNavHost() {
         }
     }
 
+    val showBar = Dest.entries.any { d -> current?.hierarchy?.any { it.route == d.route } == true } || current == null
+
     Scaffold(
         containerColor = La.colors.background,
         bottomBar = {
-            Column {
+            if (showBar) Column {
                 id.asjelita.lessaddiction.ui.components.Divider()
                 NavigationBar(containerColor = La.colors.background, tonalElevation = 0.dp) {
                     Dest.entries.forEach { dest ->
@@ -93,7 +98,8 @@ fun LessAddictionNavHost() {
             popExitTransition = { fadeOut(tween(120)) },
         ) {
             composable(Dest.HOME.route) { HomeScreen(onOpen = ::go) }
-            composable(Dest.BLOCK.route) { BlockScreen() }
+            composable(Dest.BLOCK.route) { BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }) }
+            composable(PICK_APPS) { AppPickerScreen(onClose = { nav.popBackStack() }) }
             composable(Dest.SCHEDULE.route) { ScheduleScreen() }
             composable(Dest.INSIGHTS.route) { InsightsScreen() }
             composable(Dest.SETTINGS.route) { SettingsScreen() }

@@ -80,7 +80,14 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
             Text(stringResource(R.string.tagline), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
         }
 
-        // Status blokir (mesin blokir dibuat di Fase 2–3; saat ini memang tidak ada yang aktif)
+        // Status blokir (data asli: saklar blokir, layanan Aksesibilitas, jumlah aplikasi)
+        val active = state.blockingActive && state.accessibilityOn && state.blockedCount > 0
+        val (pill, desc) = when {
+            !state.blockingActive -> stringResource(R.string.status_inactive) to stringResource(R.string.status_inactive_desc)
+            !state.accessibilityOn -> stringResource(R.string.status_needs_a11y) to stringResource(R.string.status_needs_a11y_desc)
+            state.blockedCount == 0 -> stringResource(R.string.status_inactive) to stringResource(R.string.status_no_apps_desc)
+            else -> stringResource(R.string.status_active) to stringResource(R.string.status_active_desc, state.blockedCount)
+        }
         LaCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -89,14 +96,22 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
                     color = La.colors.textPrimary,
                     modifier = Modifier.weight(1f),
                 )
-                StatusPill(stringResource(R.string.status_inactive), active = false)
+                StatusPill(pill, active = active)
             }
             Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.status_inactive_desc), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+            Text(desc, style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
             Spacer(Modifier.height(16.dp))
-            LaButton(stringResource(R.string.btn_quick_block), onClick = {}, icon = R.drawable.ic_bolt, phase = 3, modifier = Modifier.fillMaxWidth())
+            LaButton(
+                stringResource(R.string.btn_manage_block),
+                onClick = { onOpen(Dest.BLOCK) },
+                icon = R.drawable.ic_block,
+                modifier = Modifier.fillMaxWidth(),
+            )
             Spacer(Modifier.height(10.dp))
-            LaButton(stringResource(R.string.btn_start_focus), onClick = {}, primary = false, icon = R.drawable.ic_focus, phase = 3, modifier = Modifier.fillMaxWidth())
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LaButton(stringResource(R.string.btn_quick_block), onClick = {}, primary = false, phase = 3, modifier = Modifier.weight(1f))
+                LaButton(stringResource(R.string.btn_start_focus), onClick = {}, primary = false, phase = 3, modifier = Modifier.weight(1f))
+            }
         }
 
         if (!state.loading && !state.hasUsageAccess) {
@@ -136,7 +151,7 @@ fun HomeScreen(onOpen: (Dest) -> Unit, vm: HomeViewModel = viewModel(factory = H
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             StatTile(stringResource(R.string.stat_focus_today), dash, Modifier.weight(1f), phase = 3)
-            StatTile(stringResource(R.string.stat_blocked_apps), dash, Modifier.weight(1f), phase = 2)
+            StatTile(stringResource(R.string.stat_blocked_apps), if (state.loading) dash else state.blockedCount.toString(), Modifier.weight(1f))
         }
 
         // Progres terhadap batas harian sosmed (data asli)

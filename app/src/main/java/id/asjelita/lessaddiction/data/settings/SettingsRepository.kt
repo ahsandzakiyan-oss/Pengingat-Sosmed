@@ -29,6 +29,8 @@ class SettingsRepository(private val context: Context) {
         val INTERVAL = intPreferencesKey("reminder_interval")
         val LIMIT = intPreferencesKey("daily_limit")
         val SOCIAL = stringSetPreferencesKey("social_apps")
+        val ONBOARDED = booleanPreferencesKey("onboarding_done")
+        val BLOCKING = booleanPreferencesKey("blocking_active")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -40,6 +42,8 @@ class SettingsRepository(private val context: Context) {
                 reminderIntervalMin = p[Keys.INTERVAL] ?: 15,
                 dailyLimitMin = p[Keys.LIMIT] ?: 60,
                 socialApps = p[Keys.SOCIAL] ?: KnownApps.defaultSelection,
+                onboardingDone = p[Keys.ONBOARDED] ?: false,
+                blockingActive = p[Keys.BLOCKING] ?: false,
             )
         }
 
@@ -49,6 +53,8 @@ class SettingsRepository(private val context: Context) {
     suspend fun setReminderEnabled(on: Boolean) = context.dataStore.edit { it[Keys.REMINDER_ON] = on }
     suspend fun setInterval(min: Int) = context.dataStore.edit { it[Keys.INTERVAL] = min }
     suspend fun setDailyLimit(min: Int) = context.dataStore.edit { it[Keys.LIMIT] = min }
+    suspend fun setOnboardingDone() = context.dataStore.edit { it[Keys.ONBOARDED] = true }
+    suspend fun setBlockingActive(on: Boolean) = context.dataStore.edit { it[Keys.BLOCKING] = on }
     suspend fun setSocialApp(pkg: String, counted: Boolean) = context.dataStore.edit { p ->
         val now = p[Keys.SOCIAL] ?: KnownApps.defaultSelection
         p[Keys.SOCIAL] = if (counted) now + pkg else now - pkg

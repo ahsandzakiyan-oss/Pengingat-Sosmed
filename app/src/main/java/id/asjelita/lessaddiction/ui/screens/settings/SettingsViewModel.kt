@@ -12,6 +12,7 @@ import id.asjelita.lessaddiction.domain.model.KnownApps
 import id.asjelita.lessaddiction.domain.model.ThemeMode
 import id.asjelita.lessaddiction.engine.Permissions
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
+import id.asjelita.lessaddiction.engine.blocking.BlockAccessibilityService
 import id.asjelita.lessaddiction.engine.reminder.ReminderService
 import id.asjelita.lessaddiction.ui.common.app
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,6 +26,7 @@ data class PermissionStatus(
     val usageAccess: Boolean = false,
     val notifications: Boolean = false,
     val batteryUnrestricted: Boolean = false,
+    val accessibility: Boolean = false,
 )
 
 data class SettingsUiState(
@@ -54,6 +56,7 @@ class SettingsViewModel(
         usageAccess = Permissions.hasUsageAccess(app),
         notifications = Permissions.hasNotifications(app),
         batteryUnrestricted = Permissions.isBatteryUnrestricted(app),
+        accessibility = BlockAccessibilityService.isEnabled(app),
     )
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { repo.setTheme(mode) }
