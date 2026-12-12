@@ -10,6 +10,7 @@ import android.view.accessibility.AccessibilityEvent
 import id.asjelita.lessaddiction.LessAddictionApp
 import id.asjelita.lessaddiction.domain.blocking.BlockInputs
 import id.asjelita.lessaddiction.domain.blocking.BlockPolicy
+import id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,6 +40,7 @@ class BlockAccessibilityService : AccessibilityService() {
     @Volatile private var launchable: Set<String> = emptySet()
     private var launchableAt = 0L
 
+    @Volatile private var lastWidget = 0L
     @Volatile private var lastPkg: String? = null
     @Volatile private var lastAt = 0L
     private lateinit var notifier: SessionNotifier
@@ -81,6 +83,11 @@ class BlockAccessibilityService : AccessibilityService() {
         }
         notifier.update(state.activeSession)
         c.usageHistory.backfill() // paling sering sekali per jam
+        val nowMs = SystemClock.elapsedRealtime()
+        if (power.isInteractive && nowMs - lastWidget > 10 * 60_000L) {
+            lastWidget = nowMs
+            UsageWidgetProvider.refreshAll(this)
+        }
 
         // Layar mati: tidak perlu memeriksa aplikasi yang sedang terbuka.
         if (!power.isInteractive) return

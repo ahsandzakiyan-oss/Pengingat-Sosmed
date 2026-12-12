@@ -18,6 +18,7 @@ import androidx.lifecycle.lifecycleScope
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.engine.reminder.ReminderService
 import id.asjelita.lessaddiction.engine.vpn.DnsVpnService
+import id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider
 import id.asjelita.lessaddiction.ui.navigation.LessAddictionNavHost
 import id.asjelita.lessaddiction.ui.screens.onboarding.OnboardingScreen
 import id.asjelita.lessaddiction.ui.theme.La
@@ -68,6 +69,7 @@ class MainActivity : ComponentActivity() {
             val s = repo.current()
             ReminderService.sync(this@MainActivity, s.reminderEnabled)
             if (s.siteBlockingEnabled) DnsVpnService.sync(this@MainActivity, true)
+            UsageWidgetProvider.refreshAll(this@MainActivity)
         }
     }
 }

@@ -314,4 +314,11 @@
     <string name="backup_confirm_desc">Cadangan dari %1$s ini berisi %2$d aplikasi diblokir, %3$d situs, %4$d daftar diizinkan, dan %5$d jadwal. Daftar blokir, situs, daftar diizinkan, jadwal, dan pengaturan saat ini akan diganti. Aplikasi yang tidak terpasang di HP ini dilewati.</string>
     <string name="backup_locked">Tidak tersedia selama Mode Ketat aktif.</string>
     <string name="backup_perm_note">Setelah dipulihkan, Akses penggunaan, Aksesibilitas, Tampil di atas aplikasi lain, dan VPN tetap harus diizinkan di HP ini. Blokir situs dan Blokir sekarang dimulai dalam keadaan mati.</string>
+    <string name="widget_name">Aplikasi hari ini</string>
+    <string name="widget_desc">Aplikasi yang paling sering dibuka hari ini. Ketuk batang untuk melihat waktunya.</string>
+    <string name="widget_need_access">Izinkan Akses penggunaan di LessAddiction untuk menampilkan widget ini.</string>
+    <string name="widget_text_color">Teks widget</string>
+    <string name="widget_text_dark">Gelap</string>
+    <string name="widget_text_light">Terang</string>
+    <string name="widget_text_desc">Widget tanpa latar belakang: pilih teks gelap untuk wallpaper terang, teks terang untuk wallpaper gelap. Cara memasang: tekan lama layar utama → Widget → LessAddiction.</string>
 </resources>

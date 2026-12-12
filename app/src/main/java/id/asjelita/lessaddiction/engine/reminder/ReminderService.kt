@@ -18,6 +18,7 @@ import id.asjelita.lessaddiction.engine.Permissions
 import id.asjelita.lessaddiction.engine.analytics.Durations
 import id.asjelita.lessaddiction.engine.analytics.UsageReader
 import id.asjelita.lessaddiction.domain.usage.UsageAccumulator
+import id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -40,6 +41,7 @@ class ReminderService : Service() {
 
     private lateinit var overlay: ReminderOverlay
     private var acc: UsageAccumulator? = null
+    private var lastWidget = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -96,6 +98,12 @@ class ReminderService : Service() {
         val now = System.currentTimeMillis()
         reader.feed(a, now)
         val snap = reader.toSnapshot(a, now)
+
+        // Widget diperbarui paling sering tiap 5 menit.
+        if (now - lastWidget > 5 * 60_000L) {
+            lastWidget = now
+            UsageWidgetProvider.refreshAll(this)
+        }
 
         // Tutup overlay bila pengguna sudah meninggalkan aplikasi sosmed.
         if (overlay.isShowing && (snap.currentPackage == null || snap.currentPackage !in settings.socialApps)) {

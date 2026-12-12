@@ -90,6 +90,19 @@
                 android:value="Counts social-media usage time and shows break reminders chosen by the user" />
         </service>
 
+        <!-- Widget layar utama: aplikasi terbanyak hari ini. -->
+        <receiver
+            android:name=".engine.widget.UsageWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/usage_widget_info" />
+        </receiver>
+
         <receiver
             android:name=".engine.reminder.BootReceiver"
             android:exported="true">

@@ -33,6 +33,7 @@ class SettingsRepository(private val context: Context) {
         val BLOCKING = booleanPreferencesKey("blocking_active")
         val OVERLAY = booleanPreferencesKey("reminder_overlay")
         val SITES = booleanPreferencesKey("site_blocking")
+        val WIDGET_DARK = booleanPreferencesKey("widget_dark_text")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -48,6 +49,7 @@ class SettingsRepository(private val context: Context) {
                 blockingActive = p[Keys.BLOCKING] ?: false,
                 reminderOverlay = p[Keys.OVERLAY] ?: true,
                 siteBlockingEnabled = p[Keys.SITES] ?: false,
+                widgetDarkText = p[Keys.WIDGET_DARK] ?: true,
             )
         }
 
@@ -61,6 +63,7 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBlockingActive(on: Boolean) = context.dataStore.edit { it[Keys.BLOCKING] = on }
     suspend fun setReminderOverlay(on: Boolean) = context.dataStore.edit { it[Keys.OVERLAY] = on }
     suspend fun setSiteBlocking(on: Boolean) = context.dataStore.edit { it[Keys.SITES] = on }
+    suspend fun setWidgetDarkText(on: Boolean) = context.dataStore.edit { it[Keys.WIDGET_DARK] = on }
     suspend fun setSocialApps(apps: Set<String>) = context.dataStore.edit { it[Keys.SOCIAL] = apps }
     suspend fun setSocialApp(pkg: String, counted: Boolean) = context.dataStore.edit { p ->
         val now = p[Keys.SOCIAL] ?: KnownApps.defaultSelection
