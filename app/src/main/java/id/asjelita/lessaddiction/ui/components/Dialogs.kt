@@ -20,7 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -81,8 +84,9 @@ fun AccessibilityDisclosureDialog(onAgree: () -> Unit, onDismiss: () -> Unit) {
 @Composable
 fun AppIcon(packageName: String, size: Dp = 40.dp) {
     val ctx = LocalContext.current
-    val icon by produceState<ImageBitmap?>(initialValue = null, packageName) {
-        value = (ctx.applicationContext as LessAddictionApp).container.installedApps.icon(packageName)
+    var icon by remember(packageName) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(packageName) {
+        icon = (ctx.applicationContext as LessAddictionApp).container.installedApps.icon(packageName)
     }
     val bmp = icon
     if (bmp != null) {

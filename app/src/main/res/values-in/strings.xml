@@ -14,7 +14,6 @@
     <string name="dur_hm">%1$d j %2$d mnt</string>
     <string name="dur_m">%1$d mnt</string>
     <string name="phase_badge">Fase %1$d</string>
-    <string name="coming_in_phase">Tersedia di Fase %1$d</string>
     <string name="status_title">Status blokir</string>
     <string name="status_inactive">Tidak aktif</string>
     <string name="status_inactive_desc">Tidak ada blokir, sesi fokus, atau jadwal yang berjalan.</string>
@@ -57,15 +56,11 @@
     <string name="btn_new_schedule">Jadwal baru</string>
     <string name="strict_title">Mode Ketat</string>
     <string name="strict_desc">Kunci sesi fokus agar tidak bisa diubah sampai selesai. Akses darurat selalu tersedia.</string>
-    <string name="pause_title">Jeda jadwal</string>
-    <string name="pause_desc">Jeda jadwal aktif selama 5, 15, 30 menit, atau waktu pilihan sendiri.</string>
     <string name="insights_title">Statistik</string>
     <string name="insights_subtitle">Diukur dari data penggunaan Android</string>
     <string name="insights_social_breakdown">Sosmed per aplikasi</string>
     <string name="insights_top_apps">Aplikasi terbanyak hari ini</string>
     <string name="insights_no_data">Belum ada pemakaian tercatat hari ini.</string>
-    <string name="insights_more_title">Tren mingguan &amp; bulanan</string>
-    <string name="insights_more_desc">Grafik mingguan dan bulanan, waktu fokus, sesi selesai, dan riwayat blokir.</string>
     <string name="insights_source_note">Waktu di sini adalah pemakaian asli yang dilaporkan Android. Waktu fokus dan blokir akan dicatat LessAddiction dan ditampilkan terpisah.</string>
     <string name="settings_title">Pengaturan</string>
     <string name="section_appearance">Tampilan</string>
@@ -95,7 +90,6 @@
     <string name="perm_accessibility">Aksesibilitas (blokir aplikasi)</string>
     <string name="perm_vpn">VPN (blokir situs)</string>
     <string name="perm_granted">Diizinkan</string>
-    <string name="perm_missing">Belum diizinkan</string>
     <string name="btn_open">Buka</string>
     <string name="section_data">Data</string>
     <string name="backup_title">Cadangkan &amp; pulihkan</string>
@@ -124,7 +118,6 @@
     <string name="btn_next">Lanjut</string>
     <string name="btn_start">Mulai</string>
     <string name="btn_skip">Lewati</string>
-    <string name="block_engine_title">Blokir aplikasi</string>
     <string name="block_toggle">Blokir sekarang</string>
     <string name="block_toggle_desc">Selama aktif, aplikasi di bawah tidak bisa dibuka sampai dimatikan.</string>
     <string name="block_needs_a11y">Aksesibilitas belum aktif, jadi belum ada yang bisa diblokir.</string>
@@ -169,7 +162,6 @@
     <string name="strict_toggle_desc">Tidak bisa diakhiri lebih awal atau diubah. Akhiri darurat perlu menunggu 30 detik.</string>
     <string name="apps_to_block">Aplikasi yang diblokir</string>
     <string name="quick_tip">Aplikasi dari daftar blokir sudah dipilih otomatis.</string>
-    <string name="sites_phase4">Situs bisa ditambahkan di Fase 4.</string>
     <string name="btn_start_block">Mulai · %1$s</string>
     <string name="select_at_least_one">Pilih minimal satu aplikasi.</string>
     <string name="session_already">Sesi lain sedang berjalan.</string>
@@ -271,7 +263,6 @@
     <string name="allowlist_invalid">Isi nama dan minimal satu aplikasi.</string>
     <string name="allowlist_apps">Aplikasi yang diizinkan</string>
     <string name="allowlist_delete_desc">Jadwal yang memakainya akan kembali ke aplikasi terpilih.</string>
-    <string name="allowlist_manage">Atur</string>
     <string name="mode_label">Yang diblokir</string>
     <string name="mode_selected">Aplikasi terpilih</string>
     <string name="mode_all_except">Semua kecuali daftar</string>
@@ -282,7 +273,6 @@
     <string name="sites_to_block">Situs yang diblokir</string>
     <string name="sites_none_saved">Belum ada situs tersimpan. Tambahkan di Blokir → Situs.</string>
     <string name="sites_need_filter">Nyalakan Blokir situs (Blokir → Situs) agar ini berlaku.</string>
-    <string name="status_allow_only_desc">Semua diblokir kecuali “%1$s”.</string>
     <string name="range_day">Hari ini</string>
     <string name="range_week">7 hari</string>
     <string name="range_month">30 hari</string>

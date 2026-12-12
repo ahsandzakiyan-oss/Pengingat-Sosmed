@@ -14,7 +14,6 @@
     <string name="dur_hm">%1$dh %2$dm</string>
     <string name="dur_m">%1$d min</string>
     <string name="phase_badge">Phase %1$d</string>
-    <string name="coming_in_phase">Available in Phase %1$d</string>
     <string name="status_title">Blocking status</string>
     <string name="status_inactive">Inactive</string>
     <string name="status_inactive_desc">No block, focus session or schedule is running.</string>
@@ -57,15 +56,11 @@
     <string name="btn_new_schedule">New schedule</string>
     <string name="strict_title">Strict Mode</string>
     <string name="strict_desc">Lock a focus session so it can\'t be changed until it ends. Emergency access always stays available.</string>
-    <string name="pause_title">Pause schedule</string>
-    <string name="pause_desc">Pause an active schedule for 5, 15, 30 minutes or a custom time.</string>
     <string name="insights_title">Insights</string>
     <string name="insights_subtitle">Measured from Android usage data</string>
     <string name="insights_social_breakdown">Social media by app</string>
     <string name="insights_top_apps">Most-used apps today</string>
     <string name="insights_no_data">No usage recorded yet today.</string>
-    <string name="insights_more_title">Weekly &amp; monthly trends</string>
-    <string name="insights_more_desc">Weekly and monthly charts, focus time, completed sessions and blocking history.</string>
     <string name="insights_source_note">Times here are actual device usage reported by Android. Focus and blocking time will be recorded by LessAddiction and shown separately.</string>
     <string name="settings_title">Settings</string>
     <string name="section_appearance">Appearance</string>
@@ -95,7 +90,6 @@
     <string name="perm_accessibility">Accessibility (app blocking)</string>
     <string name="perm_vpn">VPN (website blocking)</string>
     <string name="perm_granted">Granted</string>
-    <string name="perm_missing">Not granted</string>
     <string name="btn_open">Open</string>
     <string name="section_data">Data</string>
     <string name="backup_title">Backup &amp; restore</string>
@@ -124,7 +118,6 @@
     <string name="btn_next">Next</string>
     <string name="btn_start">Get started</string>
     <string name="btn_skip">Skip</string>
-    <string name="block_engine_title">App blocking</string>
     <string name="block_toggle">Block now</string>
     <string name="block_toggle_desc">While on, the apps below can\'t be opened until you turn it off.</string>
     <string name="block_needs_a11y">Accessibility is off, so nothing can be blocked yet.</string>
@@ -133,7 +126,7 @@
     <string name="block_remove">Remove</string>
     <string name="block_essentials_note">Phone, emergency calls, system settings and the home screen can\'t be blocked.</string>
     <string name="status_active">Active</string>
-    <string name="status_active_desc">%1$d apps are blocked until you turn blocking off.</string>
+    <string name="status_active_desc">Block list is on (%1$d) until you turn blocking off.</string>
     <string name="status_needs_a11y">Needs Accessibility</string>
     <string name="status_needs_a11y_desc">Blocking is on, but the Accessibility service is off.</string>
     <string name="status_no_apps_desc">Blocking is on, but no apps are selected yet.</string>
@@ -169,12 +162,11 @@
     <string name="strict_toggle_desc">Can\'t be ended early or changed. An emergency end needs a 30-second wait.</string>
     <string name="apps_to_block">Apps to block</string>
     <string name="quick_tip">Apps from your block list are selected for you.</string>
-    <string name="sites_phase4">Websites can be added in Phase 4.</string>
     <string name="btn_start_block">Start · %1$s</string>
     <string name="select_at_least_one">Choose at least one app.</string>
     <string name="session_already">Another session is already running.</string>
     <string name="session_ends_at">Ends at %1$s</string>
-    <string name="session_apps">%1$d apps blocked</string>
+    <string name="session_apps">Apps blocked: %1$d</string>
     <string name="btn_end_session">End session</string>
     <string name="btn_emergency">Emergency end</string>
     <string name="strict_badge">Strict</string>
@@ -186,7 +178,7 @@
     <string name="locked_banner">Strict Mode is on. Blocking settings are locked until %1$s.</string>
     <string name="ch_focus">Focus sessions</string>
     <string name="notif_session_running">%1$s running</string>
-    <string name="notif_session_running_text">%1$d apps blocked until %2$s</string>
+    <string name="notif_session_running_text">Apps blocked: %1$d · until %2$s</string>
     <string name="notif_session_done_title">Session complete</string>
     <string name="notif_session_done_text">%1$s of focus. Well done!</string>
     <string name="status_session_desc">%1$s · until %2$s</string>
@@ -211,7 +203,7 @@
     <string name="schedule_paused">Paused · %1$s left</string>
     <string name="schedule_idle">Not running now</string>
     <string name="schedule_off">Off</string>
-    <string name="schedule_apps_count">%1$d apps</string>
+    <string name="schedule_apps_count">Apps: %1$d</string>
     <string name="btn_pause">Pause</string>
     <string name="btn_resume">Resume</string>
     <string name="pause_dialog_title">Pause “%1$s” for</string>
@@ -265,13 +257,12 @@
     <string name="allowlist_new">New allowlist</string>
     <string name="allowlist_edit">Edit allowlist</string>
     <string name="allowlist_name_hint">e.g. Work apps</string>
-    <string name="allowlist_apps_count">%1$d apps allowed</string>
+    <string name="allowlist_apps_count">Allowed apps: %1$d</string>
     <string name="allowlist_empty_title">No allowlists yet</string>
     <string name="allowlist_empty_desc">Make a list of apps that stay usable when you block everything else, e.g. Maps, Calculator and your work apps.</string>
     <string name="allowlist_invalid">Add a name and at least one app.</string>
     <string name="allowlist_apps">Allowed apps</string>
     <string name="allowlist_delete_desc">Schedules using it will switch back to selected apps.</string>
-    <string name="allowlist_manage">Manage</string>
     <string name="mode_label">What to block</string>
     <string name="mode_selected">Selected apps</string>
     <string name="mode_all_except">All except allowlist</string>
@@ -282,7 +273,6 @@
     <string name="sites_to_block">Websites to block</string>
     <string name="sites_none_saved">No saved websites yet. Add them in Block → Websites.</string>
     <string name="sites_need_filter">Turn on Block websites (Block → Websites) for these to take effect.</string>
-    <string name="status_allow_only_desc">Everything except “%1$s” is blocked.</string>
     <string name="range_day">Today</string>
     <string name="range_week">7 days</string>
     <string name="range_month">30 days</string>
@@ -321,7 +311,7 @@
     <string name="backup_invalid">This file is not a valid LessAddiction backup.</string>
     <string name="backup_restored">Restored. Check permissions in Settings: Android permissions are not part of a backup and may need to be granted again.</string>
     <string name="backup_confirm_title">Replace current setup?</string>
-    <string name="backup_confirm_desc">This backup from %1$s contains %2$d blocked apps, %3$d websites, %4$d allowlists and %5$d schedules. Your current block list, websites, allowlists, schedules and settings will be replaced. Apps not installed on this phone are skipped.</string>
+    <string name="backup_confirm_desc">Backup from %1$s. Contents: blocked apps %2$d, websites %3$d, allowlists %4$d, schedules %5$d. Your current block list, websites, allowlists, schedules and settings will be replaced. Apps not installed on this phone are skipped.</string>
     <string name="backup_locked">Not available while Strict Mode is on.</string>
     <string name="backup_perm_note">After restoring, Usage access, Accessibility, Display over other apps and VPN must still be allowed on this phone. Website blocking and Block now start switched off.</string>
 </resources>

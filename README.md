@@ -1,34 +1,51 @@
-# LessAddiction
+# LessAddiction 1.0
 
-*Less distraction. More life.* Aplikasi Android untuk mengurangi distraksi HP,
-penerus **Pengingat Sosmed**.
+*Less distraction. More life.* Aplikasi Android untuk mengurangi distraksi HP
+(penerus **Pengingat Sosmed**). Bahasa Indonesia & English, mode gelap/terang.
 
-Kotlin · Jetpack Compose · Material 3 · MVVM · Room · DataStore.
+## Fitur
+
+| Fitur | Cara kerja |
+|---|---|
+| Blokir aplikasi | Layanan Aksesibilitas hanya membaca nama aplikasi yang dibuka, lalu menampilkan layar blokir |
+| Blokir situs | VPN lokal yang hanya menyaring DNS; domain diblokir dijawab "tidak ditemukan" |
+| Jadwal | Jam & hari, lintas tengah malam, aman setelah restart; bisa dijeda (riwayat tersimpan) |
+| Blokir Cepat & sesi fokus | 15 mnt–2 jam atau durasi sendiri, hitung mundur di Beranda & notifikasi |
+| Mode Ketat | Sesi terkunci; akhiri darurat setelah menunggu 30 detik |
+| Daftar diizinkan | Mode "semua kecuali daftar" untuk sesi dan jadwal |
+| Pengingat sosmed | Kartu di atas aplikasi (overlay) tiap 5/10/15/30 mnt atau sendiri; cadangan notifikasi |
+| Statistik | Hari ini / 7 hari / 30 hari, aplikasi terbanyak, waktu fokus, riwayat blokir |
+| Cadangkan & pulihkan | JSON tervalidasi; cadangan lokal (5 terakhir) dan ekspor/impor file |
+
+Telepon, panggilan darurat, pengaturan sistem, dan layar utama tidak pernah diblokir.
 
 ## Struktur
 
 ```
 app/src/main/java/id/asjelita/lessaddiction/
-  ui/            tema, komponen, navigasi, 5 layar (Home, Block, Schedule, Insights, Settings)
-  domain/        model data + aturan blokir murni (BlockPolicy: manual, sesi, jadwal lintas tengah malam)
-  data/          Room (db/), daftar blokir, aplikasi terpasang, DataStore (settings/)
-  engine/
-    analytics/   pembaca data penggunaan Android
-    reminder/    layanan pengingat sosmed + kartu pengingat di atas aplikasi (overlay)
-    vpn/         penyaring DNS lokal untuk blokir situs
-    blocking/    blokir aplikasi lewat Aksesibilitas + layar blokir
-    blocking/    + notifikasi sesi (hitung mundur, selesai)
+  ui/        tema, komponen, navigasi, layar (Compose, MVVM)
+  domain/    aturan murni: BlockPolicy (blokir), UsageAccumulator (hitung pemakaian)
+  data/      Room (db/, versi 3 + migrasi), DataStore, repository, cadangan
+  engine/    blocking/ (Aksesibilitas), vpn/ (DNS), reminder/ (pengingat + overlay), analytics/
+app/src/test/  tes unit (aturan blokir, DNS, pemakaian, format cadangan) + tes migrasi database (Robolectric)
 ```
 
 ## Build
 
-Setiap push ke GitHub membuat APK otomatis (`.github/workflows/build-apk.yml`).
-Unduh `LessAddiction.apk` dari halaman **Releases**.
-
-APK ditandatangani dengan kunci tetap di `keystore/` supaya versi baru bisa
-menimpa versi lama tanpa menghapus aplikasi. Kunci ini hanya untuk pemakaian
-pribadi; bila aplikasi akan disebarkan, pindahkan kunci ke GitHub Secrets.
+Setiap push menjalankan tes unit, lint, lalu membuat APK rilis
+(`.github/workflows/build-apk.yml`). Unduh `LessAddiction.apk` dari **Releases**.
+APK ditandatangani dengan kunci tetap di `keystore/` (pemakaian pribadi; untuk
+distribusi, pindahkan kunci ke GitHub Secrets).
 
 ## Privasi
 
-Semua data tetap di HP. Tidak ada akun, iklan, analitik, atau pengiriman data.
+Semua data tetap di HP. Tanpa akun, iklan, atau analitik. Hanya saat Blokir situs
+menyala, pencarian domain diteruskan ke DNS publik (1.1.1.1 / 8.8.8.8).
+Data aplikasi tidak ikut cadangan cloud Google.
+
+## Batasan yang diketahui
+
+- Play Protect (Enhanced Fraud Protection) memblokir pemasangan aplikasi luar Play Store yang memakai Aksesibilitas; matikan sementara saat memasang/memperbarui.
+- Blokir situs: tidak bisa bersama VPN lain; per domain; bisa lolos lewat Secure DNS / Private DNS.
+- Overlay bisa disembunyikan Android di beberapa layar sistem; muncul ≤20 detik setelah tepat interval.
+- Android hanya menyimpan event rinci ±1 minggu; grafik 30 hari lengkap setelah aplikasi dipakai ±1 bulan.
