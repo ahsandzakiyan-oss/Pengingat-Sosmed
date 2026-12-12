@@ -31,8 +31,8 @@ jobs:
       - name: Tampilkan error build
         if: failure()
         run: |
-          grep -E "^e: |error:|What went wrong|Could not|FAILED|Unresolved|Exception|> " build.log \
-            | grep -vE "^> Task|^> Configure" | head -60 > errors.txt || true
+          { grep -A 12 "What went wrong" build.log; grep -E "^e: |error:|Unresolved" build.log; } \
+            | grep -vE "^> Task|^> Configure|--stacktrace|--info|--scan|help.gradle" | head -60 > errors.txt || true
           cat errors.txt
           python3 - <<'PY'
           lines = [l.rstrip() for l in open("errors.txt")]
