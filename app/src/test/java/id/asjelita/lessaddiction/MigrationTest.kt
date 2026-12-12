@@ -73,7 +73,7 @@ class MigrationTest {
             )
             val saved = room.schedules().get(id)!!
             assertNull(saved.schedule.pausedUntil)
-            assertEquals(3, saved.targets.size)
+            assertEquals(2, saved.targets.size) // 1 aplikasi + 1 situs
             assertEquals(1, room.focus().observeSince(0).first().size)
         } finally {
             room.close()
