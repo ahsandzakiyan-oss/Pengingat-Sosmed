@@ -9,7 +9,10 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import id.asjelita.lessaddiction.LessAddictionApp
 import id.asjelita.lessaddiction.domain.blocking.BlockInputs
+import android.widget.Toast
+import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.domain.blocking.BlockPolicy
+import id.asjelita.lessaddiction.domain.shorts.ShortPlatform
 import id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +44,10 @@ class BlockAccessibilityService : AccessibilityService() {
     private var launchableAt = 0L
 
     @Volatile private var lastWidget = 0L
+    @Volatile private var shortPlatforms: Set<ShortPlatform> = emptySet()
+    private val lastShortCheck = HashMap<String, Long>()
+    private var lastShortAction = 0L
+    private var lastShortToast = 0L
     @Volatile private var lastPkg: String? = null
     @Volatile private var lastAt = 0L
     private lateinit var notifier: SessionNotifier
@@ -54,6 +61,9 @@ class BlockAccessibilityService : AccessibilityService() {
 
         scope.launch {
             c.blockingState.inputs.collect { inputs = it }
+        }
+        scope.launch {
+            c.settings.settings.collect { shortPlatforms = ShortPlatform.parse(it.shortBlock) }
         }
         // Pemeriksaan berkala: sesi selesai, notifikasi hitung mundur, dan aplikasi yang sedang terbuka.
         scope.launch {
@@ -99,14 +109,55 @@ class BlockAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event == null || event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
+        if (event == null) return
+        val type = event.eventType
+        if (type != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED && type != AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) return
         val pkg = event.packageName?.toString() ?: return
-        if (isOverlayPackage(pkg)) return
-        foreground = pkg
-        if (pkg in essentials || pkg == packageName) return
 
-        val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).sourceFor(pkg, launchable) ?: return
-        block(pkg, source.name)
+        if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
+            if (isOverlayPackage(pkg)) return
+            foreground = pkg
+            if (pkg in essentials || pkg == packageName) return
+            val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).sourceFor(pkg, launchable)
+            if (source != null) {
+                block(pkg, source.name)
+                return
+            }
+        }
+        checkShorts(pkg)
+    }
+
+    /**
+     * Short blocker: hanya untuk aplikasi yang dinyalakan pengguna (YouTube, Instagram, TikTok).
+     * Yang diperiksa hanya ada/tidaknya elemen pemutar Shorts/Reels (berdasarkan ID elemen);
+     * teks, pesan, dan isi video tidak dibaca. Tidak ada yang disimpan atau dikirim.
+     */
+    private fun checkShorts(pkg: String) {
+        val platform = ShortPlatform.forPackage(pkg, shortPlatforms) ?: return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastShortAction < 1_200) return
+        if (now - (lastShortCheck[pkg] ?: 0L) < 350) return // batasi pemeriksaan supaya hemat baterai
+        lastShortCheck[pkg] = now
+
+        val visible = if (platform.wholeApp) {
+            emptySet()
+        } else {
+            val root = rootInActiveWindow ?: return
+            if (root.packageName?.toString() != pkg) return
+            ShortPlatform.idsToCheck(platform).filter { id ->
+                root.findAccessibilityNodeInfosByViewId(id).any { it.isVisibleToUser }
+            }.toSet()
+        }
+        if (!ShortPlatform.shouldBlock(platform, visible)) return
+
+        lastShortAction = now
+        performGlobalAction(if (platform.wholeApp) GLOBAL_ACTION_HOME else GLOBAL_ACTION_BACK)
+        if (now - lastShortToast > 8_000) {
+            lastShortToast = now
+            Toast.makeText(this, getString(R.string.shorts_toast, platform.label), Toast.LENGTH_SHORT).show()
+        }
+        val c = (application as LessAddictionApp).container
+        scope.launch { runCatching { c.blocks.logBlock(pkg, "SHORTS") } }
     }
 
     private fun block(pkg: String, source: String) {

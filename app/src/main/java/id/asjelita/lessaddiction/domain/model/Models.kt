@@ -16,6 +16,8 @@ data class AppSettings(
     val reminderOverlay: Boolean = true,
     /** Blokir situs lewat VPN lokal (Fase 4). */
     val siteBlockingEnabled: Boolean = false,
+    /** Short blocker: nama ShortPlatform yang dinyalakan (YOUTUBE, INSTAGRAM, TIKTOK). */
+    val shortBlock: Set<String> = emptySet(),
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */

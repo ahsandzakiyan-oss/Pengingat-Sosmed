@@ -33,6 +33,7 @@ class SettingsRepository(private val context: Context) {
         val BLOCKING = booleanPreferencesKey("blocking_active")
         val OVERLAY = booleanPreferencesKey("reminder_overlay")
         val SITES = booleanPreferencesKey("site_blocking")
+        val SHORTS = stringSetPreferencesKey("short_block")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -48,6 +49,7 @@ class SettingsRepository(private val context: Context) {
                 blockingActive = p[Keys.BLOCKING] ?: false,
                 reminderOverlay = p[Keys.OVERLAY] ?: true,
                 siteBlockingEnabled = p[Keys.SITES] ?: false,
+                shortBlock = p[Keys.SHORTS] ?: emptySet(),
             )
         }
 
@@ -61,6 +63,11 @@ class SettingsRepository(private val context: Context) {
     suspend fun setBlockingActive(on: Boolean) = context.dataStore.edit { it[Keys.BLOCKING] = on }
     suspend fun setReminderOverlay(on: Boolean) = context.dataStore.edit { it[Keys.OVERLAY] = on }
     suspend fun setSiteBlocking(on: Boolean) = context.dataStore.edit { it[Keys.SITES] = on }
+    suspend fun setShortBlock(platforms: Set<String>) = context.dataStore.edit { it[Keys.SHORTS] = platforms }
+    suspend fun setShortPlatform(name: String, on: Boolean) = context.dataStore.edit { p ->
+        val now = p[Keys.SHORTS] ?: emptySet()
+        p[Keys.SHORTS] = if (on) now + name else now - name
+    }
     suspend fun setSocialApps(apps: Set<String>) = context.dataStore.edit { it[Keys.SOCIAL] = apps }
     suspend fun setSocialApp(pkg: String, counted: Boolean) = context.dataStore.edit { p ->
         val now = p[Keys.SOCIAL] ?: KnownApps.defaultSelection

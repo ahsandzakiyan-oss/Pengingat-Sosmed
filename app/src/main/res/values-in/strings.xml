@@ -138,10 +138,10 @@
     <string name="btn_cancel">Batal</string>
     <string name="btn_turn_off">Matikan</string>
     <string name="a11y_disclosure_title">Tentang izin Aksesibilitas</string>
-    <string name="a11y_disclosure_body">LessAddiction memakai layanan Aksesibilitas hanya untuk mengetahui aplikasi apa yang baru dibuka, supaya bisa menampilkan layar blokir.\n\n• Tidak membaca teks, kata sandi, pesan, atau isi layar.\n• Tidak mengetik, menekan, atau mengendalikan HP.\n• Tidak ada data yang dikirim ke mana pun.\n\nDi layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kalau abu-abu: Info aplikasi → ⋮ → Izinkan setelan terbatas.</string>
+    <string name="a11y_disclosure_body">LessAddiction memakai layanan Aksesibilitas untuk mengetahui aplikasi apa yang baru dibuka, supaya bisa menampilkan layar blokir. Bila Short blocker dinyalakan, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels.\n\n• Tidak menyimpan atau mengirim apa pun yang terlihat, dan tidak membaca pesan atau kata sandi.\n• Hanya menekan Beranda atau Kembali untuk keluar dari konten yang diblokir; tidak pernah mengetik atau mengetuk untuk Anda.\n• Tidak ada data yang dikirim ke mana pun.\n\nDi layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kalau abu-abu: Info aplikasi → ⋮ → Izinkan setelan terbatas.</string>
     <string name="btn_agree_open">Setuju &amp; buka pengaturan</string>
-    <string name="a11y_description">Mendeteksi aplikasi yang dibuka agar LessAddiction bisa menampilkan layar blokir untuk aplikasi yang Anda pilih. Tidak membaca isi layar, tidak mengetik, dan tidak mengirim data.</string>
-    <string name="perm_accessibility_desc">Mendeteksi aplikasi yang dibuka untuk menampilkan layar blokir. Tidak membaca isi layar.</string>
+    <string name="a11y_description">Mendeteksi aplikasi yang dibuka agar LessAddiction bisa menampilkan layar blokir untuk aplikasi yang Anda pilih. Saat Short blocker menyala, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels. Isi layar tidak pernah disimpan atau dikirim, dan tidak pernah mengetik untuk Anda.</string>
+    <string name="perm_accessibility_desc">Mendeteksi aplikasi yang dibuka (dan Shorts/Reels bila Short blocker menyala). Tidak ada yang disimpan atau dikirim.</string>
     <string name="picker_title">Tambah aplikasi</string>
     <string name="picker_search">Cari aplikasi</string>
     <string name="picker_save">Simpan (%1$d)</string>
@@ -317,4 +317,15 @@
     <string name="widget_name">Aplikasi hari ini</string>
     <string name="widget_desc">Aplikasi yang paling sering dibuka hari ini. Ketuk batang untuk melihat waktunya.</string>
     <string name="widget_need_access">Izinkan Akses penggunaan di LessAddiction untuk menampilkan widget ini.</string>
+    <string name="tab_shorts">Shorts</string>
+    <string name="shorts_title">Short blocker</string>
+    <string name="shorts_desc">Menghentikan video pendek tanpa henti, tapi bagian lain aplikasi tetap bisa dipakai. Membuka Shorts atau Reels langsung dikembalikan ke layar sebelumnya.</string>
+    <string name="shorts_youtube_desc">Pencarian, langganan, dan video biasa tetap bisa.</string>
+    <string name="shorts_instagram_desc">Chat, profil, dan beranda tetap bisa. Reels yang dikirim lewat chat tetap bisa dibuka.</string>
+    <string name="shorts_tiktok_desc">TikTok seluruhnya berisi video pendek, jadi seluruh aplikasi ditutup.</string>
+    <string name="shorts_toast">%1$s diblokir LessAddiction</string>
+    <string name="shorts_note">Shorts dan Reels dikenali dari susunan layar YouTube dan Instagram. Kalau aplikasi itu diperbarui dan susunannya berubah, pemblokir bisa berhenti bekerja sampai LessAddiction diperbarui.</string>
+    <string name="shorts_disclosure_title">Tentang Short blocker</string>
+    <string name="shorts_disclosure_body">Untuk mengenali Shorts dan Reels, LessAddiction memeriksa susunan layar (nama elemen di layar) pada YouTube dan Instagram, hanya selama Short blocker menyala.\n\n• Tidak membaca atau menyimpan teks, pesan, komentar, atau video.\n• Hanya menekan Kembali saat pemutar Shorts atau Reels terbuka (untuk TikTok: kembali ke layar utama).\n• Tidak ada yang dikirim ke mana pun.\n\nAksesibilitas harus aktif agar fitur ini bekerja.</string>
+    <string name="btn_turn_on">Nyalakan</string>
 </resources>

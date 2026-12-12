@@ -53,7 +53,7 @@ import id.asjelita.lessaddiction.ui.components.ScreenHeader
 import id.asjelita.lessaddiction.ui.components.SectionLabel
 import id.asjelita.lessaddiction.ui.theme.La
 
-private enum class BlockTab { APPS, WEBSITES }
+private enum class BlockTab { APPS, WEBSITES, SHORTS }
 
 @Composable
 fun BlockScreen(onAddApps: () -> Unit, onAllowlists: () -> Unit, vm: BlockViewModel = viewModel(factory = BlockViewModel.Factory)) {
@@ -81,6 +81,7 @@ fun BlockScreen(onAddApps: () -> Unit, onAllowlists: () -> Unit, vm: BlockViewMo
             options = listOf(
                 BlockTab.APPS to stringResource(R.string.tab_apps),
                 BlockTab.WEBSITES to stringResource(R.string.tab_websites),
+                BlockTab.SHORTS to stringResource(R.string.tab_shorts),
             ),
             selected = tab,
             onSelect = { tab = it },
@@ -185,6 +186,7 @@ fun BlockScreen(onAddApps: () -> Unit, onAllowlists: () -> Unit, vm: BlockViewMo
                 }
             }
             BlockTab.WEBSITES -> WebsitesSection()
+            BlockTab.SHORTS -> ShortsSection()
         }
         Spacer(Modifier.height(28.dp))
     }

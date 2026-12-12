@@ -18,7 +18,7 @@ class BackupCodecTest {
     private val sample = BackupData(
         createdAt = 1_700_000_000_000,
         appVersion = "1.0.0",
-        settings = BackupSettings("LIGHT", true, 5, 90, setOf("com.instagram.android"), true),
+        settings = BackupSettings("LIGHT", true, 5, 90, setOf("com.instagram.android"), true, setOf("YOUTUBE")),
         apps = listOf(BackupApp("com.zhiliaoapp.musically", "TikTok", true)),
         sites = listOf(BackupSite("youtube.com", "Video", false)),
         allowlists = listOf(BackupAllowlist("Kerja", setOf("com.whatsapp"))),

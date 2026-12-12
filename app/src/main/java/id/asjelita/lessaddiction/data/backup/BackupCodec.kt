@@ -11,6 +11,7 @@ data class BackupSettings(
     val dailyLimitMin: Int,
     val socialApps: Set<String>,
     val reminderOverlay: Boolean,
+    val shortBlock: Set<String> = emptySet(),
 )
 
 data class BackupApp(val packageName: String, val label: String, val enabled: Boolean)
@@ -50,6 +51,7 @@ object BackupCodec {
     private const val MAX_ITEMS = 1_000
     private val PACKAGE = Regex("^[a-zA-Z][a-zA-Z0-9_]*(\\.[a-zA-Z0-9_]+)+$")
     private val THEMES = setOf("DARK", "LIGHT", "SYSTEM")
+    private val SHORT_NAMES = setOf("YOUTUBE", "INSTAGRAM", "TIKTOK")
 
     fun encode(d: BackupData): String = JSONObject().apply {
         put("format", FORMAT)
@@ -63,6 +65,7 @@ object BackupCodec {
             put("dailyLimitMin", d.settings.dailyLimitMin)
             put("socialApps", JSONArray(d.settings.socialApps.sorted()))
             put("reminderOverlay", d.settings.reminderOverlay)
+            put("shortBlock", JSONArray(d.settings.shortBlock.sorted()))
         })
         put("blockedApps", JSONArray(d.apps.map {
             JSONObject().put("packageName", it.packageName).put("label", it.label).put("enabled", it.enabled)
@@ -103,6 +106,7 @@ object BackupCodec {
             dailyLimitMin = st.optInt("dailyLimitMin", 60).coerceIn(5, 1440),
             socialApps = packages(st.optJSONArray("socialApps")),
             reminderOverlay = st.optBoolean("reminderOverlay", true),
+            shortBlock = strings(st.optJSONArray("shortBlock")).filter { it in SHORT_NAMES }.toSet(),
         )
         val apps = objects(o.optJSONArray("blockedApps")).mapNotNull { a ->
             val pkg = a.optString("packageName")

@@ -43,6 +43,7 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
                 dailyLimitMin = s.dailyLimitMin,
                 socialApps = s.socialApps,
                 reminderOverlay = s.reminderOverlay,
+                shortBlock = s.shortBlock,
             ),
             apps = db.blockedApps().observeAll().first().map { BackupApp(it.packageName, it.label, it.enabled) },
             sites = db.websites().observeAll().first().map { BackupSite(it.domain, it.category, it.enabled) },
@@ -107,6 +108,7 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
         c.settings.setDailyLimit(st.dailyLimitMin)
         c.settings.setReminderOverlay(st.reminderOverlay)
         c.settings.setSocialApps(st.socialApps)
+        c.settings.setShortBlock(st.shortBlock)
         c.settings.setReminderEnabled(st.reminderEnabled)
         // Demi keamanan, blokir manual dan blokir situs selalu dimulai dalam keadaan mati.
         c.settings.setBlockingActive(false)

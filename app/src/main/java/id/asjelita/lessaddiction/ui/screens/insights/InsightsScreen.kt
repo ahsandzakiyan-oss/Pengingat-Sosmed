@@ -240,6 +240,7 @@ fun InsightsScreen(vm: InsightsViewModel = viewModel(factory = InsightsViewModel
                         "QUICK" -> R.string.blocked_reason_quick
                         "FOCUS" -> R.string.blocked_reason_focus
                         "SCHEDULE" -> R.string.blocked_reason_schedule
+                        "SHORTS" -> R.string.shorts_title
                         else -> R.string.blocked_reason_manual
                     }
                     Column(Modifier.padding(vertical = 5.dp)) {

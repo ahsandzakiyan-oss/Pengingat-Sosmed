@@ -138,10 +138,10 @@
     <string name="btn_cancel">Cancel</string>
     <string name="btn_turn_off">Turn off</string>
     <string name="a11y_disclosure_title">About the Accessibility permission</string>
-    <string name="a11y_disclosure_body">LessAddiction uses an Accessibility service only to detect which app has just opened, so it can show the block screen.\n\n• It does not read text, passwords, messages or anything on your screen.\n• It does not type, tap or control your phone.\n• Nothing is sent anywhere.\n\nOn the next screen, open Installed apps → LessAddiction and turn it on. If it\'s greyed out: App info → ⋮ → Allow restricted settings.</string>
+    <string name="a11y_disclosure_body">LessAddiction uses an Accessibility service to detect which app has just opened, so it can show the block screen. If you turn on Short blocker, it also checks the screen structure of YouTube and Instagram to recognise Shorts and Reels.\n\n• It does not store or send anything it sees, and never reads your messages or passwords.\n• It only presses Home or Back to leave blocked content; it never types or taps for you.\n• Nothing is sent anywhere.\n\nOn the next screen, open Installed apps → LessAddiction and turn it on. If it\'s greyed out: App info → ⋮ → Allow restricted settings.</string>
     <string name="btn_agree_open">Agree &amp; open settings</string>
-    <string name="a11y_description">Detects which app is opened so LessAddiction can show its block screen for apps you chose to block. It does not read screen content, type or send any data.</string>
-    <string name="perm_accessibility_desc">Detects which app opens, to show the block screen. Does not read screen content.</string>
+    <string name="a11y_description">Detects which app is opened so LessAddiction can show its block screen for apps you chose. When Short blocker is on, it also checks the screen structure of YouTube and Instagram to recognise Shorts and Reels. It never stores or sends what it sees, and never types for you.</string>
+    <string name="perm_accessibility_desc">Detects which app opens (and Shorts/Reels when Short blocker is on). Nothing is stored or sent.</string>
     <string name="picker_title">Add apps</string>
     <string name="picker_search">Search apps</string>
     <string name="picker_save">Save (%1$d)</string>
@@ -317,4 +317,15 @@
     <string name="widget_name">Apps today</string>
     <string name="widget_desc">Your most-used apps today. Tap a bar to see that app\'s time.</string>
     <string name="widget_need_access">Allow Usage access in LessAddiction to show this widget.</string>
+    <string name="tab_shorts">Shorts</string>
+    <string name="shorts_title">Short blocker</string>
+    <string name="shorts_desc">Stops endless short videos but keeps the rest of the app. Opening Shorts or Reels takes you straight back.</string>
+    <string name="shorts_youtube_desc">Search, subscriptions and normal videos still work.</string>
+    <string name="shorts_instagram_desc">Chats, profiles and the feed still work. Reels sent to you in chat can still be opened.</string>
+    <string name="shorts_tiktok_desc">TikTok is all short videos, so the whole app is closed.</string>
+    <string name="shorts_toast">%1$s blocked by LessAddiction</string>
+    <string name="shorts_note">Shorts and Reels are recognised by how YouTube and Instagram build their screens. If an app update changes that, the blocker may stop working until LessAddiction is updated.</string>
+    <string name="shorts_disclosure_title">About Short blocker</string>
+    <string name="shorts_disclosure_body">To recognise Shorts and Reels, LessAddiction checks the screen structure (the names of on-screen elements) in YouTube and Instagram, only while Short blocker is on.\n\n• It does not read or store text, messages, comments or videos.\n• It only presses Back when a Shorts or Reels player is open (for TikTok: goes to the home screen).\n• Nothing is sent anywhere.\n\nAccessibility must be on for this to work.</string>
+    <string name="btn_turn_on">Turn on</string>
 </resources>
