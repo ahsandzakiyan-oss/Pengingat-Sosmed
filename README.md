@@ -1,20 +1,33 @@
-# Pengingat Sosmed
+# LessAddiction
 
-Aplikasi Android sederhana yang menghitung berapa lama aplikasi media sosial
-(Instagram, TikTok, YouTube, Facebook, X, dll.) dibuka hari ini, lalu memberi
-pengingat istirahat:
+*Less distraction. More life.* Aplikasi Android untuk mengurangi distraksi HP,
+penerus **Pengingat Sosmed**.
 
-- setiap 10–60 menit pemakaian sosmed **tanpa henti** (bisa diatur), dan
-- saat total harian melewati batas yang ditentukan.
+Kotlin · Jetpack Compose · Material 3 · MVVM · DataStore (Room menyusul di Fase 2).
 
-## Cara mendapatkan file .apk
+## Struktur
 
-Setiap kali folder ini diunggah ke GitHub, file APK dibuat otomatis oleh
-GitHub Actions (`.github/workflows/build-apk.yml`). Ambil hasilnya dari
-halaman **Releases** repo (file `PengingatSosmed.apk`).
+```
+app/src/main/java/id/asjelita/lessaddiction/
+  ui/            tema, komponen, navigasi, 5 layar (Home, Block, Schedule, Insights, Settings)
+  domain/        model data
+  data/          penyimpanan (DataStore; Room di Fase 2)
+  engine/
+    analytics/   pembaca data penggunaan Android
+    reminder/    layanan pengingat sosmed (dari Pengingat Sosmed)
+    blocking/    blokir aplikasi lewat Aksesibilitas (Fase 2)
+    scheduling/  jadwal, Quick Block, Strict Mode, jeda (Fase 3)
+```
 
-## Izin yang dipakai
+## Build
 
-- **Akses penggunaan**: untuk membaca lama pemakaian aplikasi. Data hanya
-  diproses di HP, tidak dikirim ke mana pun.
-- **Notifikasi**: untuk menampilkan pengingat.
+Setiap push ke GitHub membuat APK otomatis (`.github/workflows/build-apk.yml`).
+Unduh `LessAddiction.apk` dari halaman **Releases**.
+
+APK ditandatangani dengan kunci tetap di `keystore/` supaya versi baru bisa
+menimpa versi lama tanpa menghapus aplikasi. Kunci ini hanya untuk pemakaian
+pribadi; bila aplikasi akan disebarkan, pindahkan kunci ke GitHub Secrets.
+
+## Privasi
+
+Semua data tetap di HP. Tidak ada akun, iklan, analitik, atau pengiriman data.

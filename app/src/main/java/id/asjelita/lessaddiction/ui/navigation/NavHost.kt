@@ -1,0 +1,102 @@
+package id.asjelita.lessaddiction.ui.navigation
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
+import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
+import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
+import id.asjelita.lessaddiction.ui.screens.schedule.ScheduleScreen
+import id.asjelita.lessaddiction.ui.screens.settings.SettingsScreen
+import id.asjelita.lessaddiction.ui.theme.La
+
+enum class Dest(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
+    HOME("home", R.string.nav_home, R.drawable.ic_home),
+    BLOCK("block", R.string.nav_block, R.drawable.ic_block),
+    SCHEDULE("schedule", R.string.nav_schedule, R.drawable.ic_schedule),
+    INSIGHTS("insights", R.string.nav_insights, R.drawable.ic_insights),
+    SETTINGS("settings", R.string.nav_settings, R.drawable.ic_settings),
+}
+
+@Composable
+fun LessAddictionNavHost() {
+    val nav = rememberNavController()
+    val backStack by nav.currentBackStackEntryAsState()
+    val current = backStack?.destination
+
+    fun go(dest: Dest) {
+        nav.navigate(dest.route) {
+            popUpTo(nav.graph.findStartDestination().id) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Scaffold(
+        containerColor = La.colors.background,
+        bottomBar = {
+            Column {
+                id.asjelita.lessaddiction.ui.components.Divider()
+                NavigationBar(containerColor = La.colors.background, tonalElevation = 0.dp) {
+                    Dest.entries.forEach { dest ->
+                        val selected = current?.hierarchy?.any { it.route == dest.route } == true
+                        NavigationBarItem(
+                            selected = selected,
+                            onClick = { go(dest) },
+                            icon = { Icon(painterResource(dest.icon), contentDescription = null, modifier = Modifier.size(24.dp)) },
+                            label = { Text(stringResource(dest.label), style = MaterialTheme.typography.labelSmall, maxLines = 1) },
+                            colors = NavigationBarItemDefaults.colors(
+                                selectedIconColor = La.colors.textPrimary,
+                                selectedTextColor = La.colors.textPrimary,
+                                indicatorColor = La.colors.card,
+                                unselectedIconColor = La.colors.textSecondary,
+                                unselectedTextColor = La.colors.textSecondary,
+                            ),
+                        )
+                    }
+                }
+            }
+        },
+    ) { padding ->
+        NavHost(
+            navController = nav,
+            startDestination = Dest.HOME.route,
+            modifier = Modifier.padding(padding),
+            enterTransition = { fadeIn(tween(180)) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(180)) },
+            popExitTransition = { fadeOut(tween(120)) },
+        ) {
+            composable(Dest.HOME.route) { HomeScreen(onOpen = ::go) }
+            composable(Dest.BLOCK.route) { BlockScreen() }
+            composable(Dest.SCHEDULE.route) { ScheduleScreen() }
+            composable(Dest.INSIGHTS.route) { InsightsScreen() }
+            composable(Dest.SETTINGS.route) { SettingsScreen() }
+        }
+    }
+}

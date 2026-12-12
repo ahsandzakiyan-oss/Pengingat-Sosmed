@@ -1,0 +1,50 @@
+package id.asjelita.lessaddiction.domain.model
+
+enum class ThemeMode { DARK, LIGHT, SYSTEM }
+
+/** Pengaturan pengguna yang disimpan di DataStore. */
+data class AppSettings(
+    val themeMode: ThemeMode = ThemeMode.DARK,
+    val reminderEnabled: Boolean = false,
+    val reminderIntervalMin: Int = 15,
+    val dailyLimitMin: Int = 60,
+    val socialApps: Set<String> = KnownApps.defaultSelection,
+)
+
+/** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */
+data class AppUsage(
+    val packageName: String,
+    val label: String,
+    val durationMs: Long,
+    val isSocial: Boolean,
+)
+
+/** Ringkasan pemakaian hari ini. Semua angka adalah pemakaian asli perangkat. */
+data class UsageSnapshot(
+    val apps: List<AppUsage> = emptyList(),
+    val screenTimeMs: Long = 0,
+    val socialMs: Long = 0,
+    val sessionMs: Long = 0,
+    val sessionStart: Long = 0,
+    val currentPackage: String? = null,
+)
+
+data class KnownApp(val packageName: String, val label: String, val defaultOn: Boolean)
+
+object KnownApps {
+    val all = listOf(
+        KnownApp("com.instagram.android", "Instagram", true),
+        KnownApp("com.zhiliaoapp.musically", "TikTok", true),
+        KnownApp("com.ss.android.ugc.trill", "TikTok", true),
+        KnownApp("com.zhiliaoapp.musically.go", "TikTok Lite", true),
+        KnownApp("com.google.android.youtube", "YouTube", true),
+        KnownApp("com.facebook.katana", "Facebook", true),
+        KnownApp("com.facebook.lite", "Facebook Lite", true),
+        KnownApp("com.instagram.barcelona", "Threads", true),
+        KnownApp("com.twitter.android", "X", true),
+        KnownApp("com.snapchat.android", "Snapchat", true),
+        KnownApp("com.whatsapp", "WhatsApp", false),
+        KnownApp("org.telegram.messenger", "Telegram", false),
+    )
+    val defaultSelection: Set<String> = all.filter { it.defaultOn }.map { it.packageName }.toSet()
+}

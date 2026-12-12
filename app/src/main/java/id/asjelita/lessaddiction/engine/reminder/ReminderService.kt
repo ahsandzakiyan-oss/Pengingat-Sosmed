@@ -1,0 +1,193 @@
+package id.asjelita.lessaddiction.engine.reminder
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.os.Build
+import android.os.IBinder
+import android.os.PowerManager
+import id.asjelita.lessaddiction.LessAddictionApp
+import id.asjelita.lessaddiction.MainActivity
+import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.engine.Permissions
+import id.asjelita.lessaddiction.engine.analytics.Durations
+import id.asjelita.lessaddiction.engine.analytics.UsageReader
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/**
+ * Layanan latar depan pengingat sosmed (dibawa dari Pengingat Sosmed).
+ * Tiap 30 detik saat layar menyala: hitung pemakaian sosmed, perbarui notifikasi,
+ * dan kirim pengingat bila sesi nonstop atau batas harian terlewati.
+ */
+class ReminderService : Service() {
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var loop: Job? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        createChannels(this)
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val n = statusNotification(getString(R.string.notif_starting), null)
+        if (Build.VERSION.SDK_INT >= 34) {
+            startForeground(ID_STATUS, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        } else {
+            startForeground(ID_STATUS, n)
+        }
+        if (loop?.isActive != true) {
+            loop = scope.launch {
+                while (isActive) {
+                    runCatching { check() }
+                    delay(TICK_MS)
+                }
+            }
+        }
+        return START_STICKY
+    }
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    private suspend fun check() {
+        val container = (application as LessAddictionApp).container
+        val settings = container.settings.current()
+        if (!settings.reminderEnabled) {
+            stopSelf()
+            return
+        }
+        val nm = getSystemService(NotificationManager::class.java) ?: return
+        if (!Permissions.hasUsageAccess(this)) {
+            nm.notify(ID_STATUS, statusNotification(getString(R.string.notif_no_perm), getString(R.string.notif_no_perm_desc)))
+            return
+        }
+        val pm = getSystemService(Context.POWER_SERVICE) as PowerManager
+        if (!pm.isInteractive) return // layar mati: hemat baterai
+
+        val snap = container.usageReader.readToday(settings.socialApps)
+        val intervalMs = settings.reminderIntervalMin * 60_000L
+        val limitMs = settings.dailyLimitMin * 60_000L
+        val fmt = { ms: Long -> Durations.format(resources, ms) }
+
+        val title = getString(R.string.notif_status_title, fmt(snap.socialMs))
+        val text = if (snap.sessionMs > 0 && snap.currentPackage != null) {
+            getString(R.string.notif_session, fmt(snap.sessionMs), container.usageReader.labelFor(snap.currentPackage))
+        } else {
+            getString(R.string.notif_limit, fmt(limitMs))
+        }
+        nm.notify(ID_STATUS, statusNotification(title, text))
+
+        val state = getSharedPreferences(STATE, MODE_PRIVATE)
+
+        // 1) Sesi sosmed nonstop
+        if (snap.sessionMs > 0) {
+            val step = (snap.sessionMs / intervalMs).toInt()
+            val last = if (state.getLong("sessStart", 0) == snap.sessionStart) state.getInt("sessStep", 0) else 0
+            if (step >= 1 && step > last) {
+                state.edit().putLong("sessStart", snap.sessionStart).putInt("sessStep", step).apply()
+                alert(
+                    nm,
+                    getString(R.string.alert_session_title, fmt(step * intervalMs)),
+                    getString(R.string.alert_session_text, fmt(snap.socialMs)),
+                )
+                return
+            }
+        }
+
+        // 2) Batas harian, lalu diulang tiap interval setelah terlewati
+        if (snap.socialMs >= limitMs && snap.sessionMs > 0) {
+            val day = UsageReader.startOfToday()
+            val step = 1 + ((snap.socialMs - limitMs) / intervalMs).toInt()
+            val last = if (state.getLong("dayKey", 0) == day) state.getInt("dayStep", 0) else 0
+            if (step > last) {
+                state.edit().putLong("dayKey", day).putInt("dayStep", step).apply()
+                alert(
+                    nm,
+                    getString(R.string.alert_limit_title),
+                    getString(R.string.alert_limit_text, fmt(snap.socialMs), fmt(limitMs)),
+                )
+            }
+        }
+    }
+
+    private fun openApp(): PendingIntent = PendingIntent.getActivity(
+        this, 0,
+        Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+    )
+
+    private fun statusNotification(title: String, text: String?): Notification {
+        val b = Notification.Builder(this, CH_STATUS)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setShowWhen(false)
+            .setContentIntent(openApp())
+        if (text != null) b.setContentText(text)
+        if (Build.VERSION.SDK_INT >= 31) b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+        return b.build()
+    }
+
+    private fun alert(nm: NotificationManager, title: String, text: String) {
+        val n = Notification.Builder(this, CH_ALERT)
+            .setSmallIcon(R.drawable.ic_stat)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentIntent(openApp())
+            .build()
+        nm.notify(ID_ALERT, n)
+    }
+
+    companion object {
+        private const val CH_STATUS = "status"
+        private const val CH_ALERT = "reminder"
+        private const val ID_STATUS = 1
+        private const val ID_ALERT = 2
+        private const val TICK_MS = 30_000L
+        private const val STATE = "reminder_state"
+
+        fun createChannels(ctx: Context) {
+            val nm = ctx.getSystemService(NotificationManager::class.java) ?: return
+            val status = NotificationChannel(CH_STATUS, ctx.getString(R.string.ch_status), NotificationManager.IMPORTANCE_LOW)
+                .apply { setShowBadge(false) }
+            val alert = NotificationChannel(CH_ALERT, ctx.getString(R.string.ch_alert), NotificationManager.IMPORTANCE_HIGH)
+                .apply {
+                    enableVibration(true)
+                    vibrationPattern = longArrayOf(0, 400, 200, 400)
+                }
+            nm.createNotificationChannel(status)
+            nm.createNotificationChannel(alert)
+        }
+
+        /** Menyalakan atau mematikan layanan sesuai pengaturan dan izin. */
+        fun sync(ctx: Context, enabled: Boolean) {
+            val intent = Intent(ctx, ReminderService::class.java)
+            if (enabled && Permissions.hasUsageAccess(ctx)) {
+                runCatching { ctx.startForegroundService(intent) }
+            } else {
+                ctx.stopService(intent)
+            }
+        }
+    }
+}
