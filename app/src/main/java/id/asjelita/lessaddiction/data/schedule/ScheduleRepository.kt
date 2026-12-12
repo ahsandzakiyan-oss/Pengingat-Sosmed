@@ -20,6 +20,8 @@ class ScheduleRepository(private val db: AppDatabase) {
         enabled: Boolean,
         days: Set<Int>,
         apps: Set<String>,
+        sites: Set<String> = emptySet(),
+        allowlistId: Long? = null,
     ): Long {
         val existing = if (id != 0L) db.schedules().get(id)?.schedule else null
         val entity = ScheduleEntity(
@@ -28,11 +30,11 @@ class ScheduleRepository(private val db: AppDatabase) {
             startMinute = startMinute,
             endMinute = endMinute,
             enabled = enabled,
-            allowlistId = existing?.allowlistId,
+            allowlistId = allowlistId,
             createdAt = existing?.createdAt ?: System.currentTimeMillis(),
             pausedUntil = existing?.pausedUntil,
         )
-        return db.schedules().save(entity, days, apps)
+        return db.schedules().save(entity, days, if (allowlistId != null) emptySet() else apps, sites)
     }
 
     suspend fun delete(id: Long) = db.schedules().delete(id)

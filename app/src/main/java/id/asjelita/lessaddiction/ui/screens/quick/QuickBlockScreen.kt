@@ -36,6 +36,8 @@ import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.data.db.SessionKind
 import id.asjelita.lessaddiction.engine.analytics.Durations
 import id.asjelita.lessaddiction.ui.components.AppCheckRow
+import id.asjelita.lessaddiction.ui.components.BlockModeCard
+import id.asjelita.lessaddiction.ui.components.SiteChecklist
 import id.asjelita.lessaddiction.ui.components.ChipScroller
 import id.asjelita.lessaddiction.ui.components.LaButton
 import id.asjelita.lessaddiction.ui.components.LaCard
@@ -67,7 +69,11 @@ fun QuickBlockScreen(kind: String, onClose: () -> Unit) {
                     val options = PRESETS.map { it to Durations.formatMinutes(res, it) } +
                         (CUSTOM to (if (f.minutes in PRESETS) stringResource(R.string.duration_custom) else Durations.formatMinutes(res, f.minutes)))
                     ChipScroller(options, if (f.minutes in PRESETS) f.minutes else CUSTOM) { v ->
-                        if (v == CUSTOM) customOpen = true else vm.setMinutes(v)
+                        if (v == CUSTOM) {
+                            customOpen = true
+                        } else {
+                            vm.setMinutes(v)
+                        }
                     }
                 }
                 Spacer(Modifier.height(12.dp))
@@ -82,23 +88,38 @@ fun QuickBlockScreen(kind: String, onClose: () -> Unit) {
                         LaSwitch(f.strict, vm::setStrict)
                     }
                 }
-                SectionLabel(stringResource(R.string.apps_to_block) + " (${f.selected.size})")
-                SearchField(f.query, vm::setQuery, stringResource(R.string.picker_search))
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(R.string.quick_tip) + " " + stringResource(R.string.sites_phase4),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = La.colors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                Spacer(Modifier.height(12.dp))
+                BlockModeCard(
+                    allowOnly = f.allowOnly,
+                    onMode = vm::setAllowOnly,
+                    allowlists = state.allowlists,
+                    allowlistId = f.allowlistId,
+                    onAllowlist = vm::setAllowlist,
                 )
+                SectionLabel(stringResource(R.string.sites_to_block) + " (${f.sites.size})")
+                SiteChecklist(state.websites, f.sites, state.siteFilterOn, vm::toggleSite)
+                if (!f.allowOnly) {
+                    SectionLabel(stringResource(R.string.apps_to_block) + " (${f.selected.size})")
+                    SearchField(f.query, vm::setQuery, stringResource(R.string.picker_search))
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.quick_tip),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = La.colors.textSecondary,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp),
+                    )
+                }
             }
-            if (state.loading) {
+            // Mode "semua kecuali daftar": aplikasi tidak perlu dipilih satu per satu.
+            if (!f.allowOnly && state.loading) {
                 item {
                     Text(stringResource(R.string.picker_loading), color = La.colors.textSecondary, modifier = Modifier.padding(16.dp))
                 }
             }
-            items(state.apps, key = { it.packageName }) { app ->
-                AppCheckRow(app.packageName, app.label, checked = app.packageName in f.selected) { vm.toggle(app.packageName) }
+            if (!f.allowOnly) {
+                items(state.apps, key = { it.packageName }) { app ->
+                    AppCheckRow(app.packageName, app.label, checked = app.packageName in f.selected) { vm.toggle(app.packageName) }
+                }
             }
         }
 
@@ -110,7 +131,8 @@ fun QuickBlockScreen(kind: String, onClose: () -> Unit) {
         ) {
             val hint = when {
                 state.sessionRunning -> stringResource(R.string.session_already)
-                f.selected.isEmpty() -> stringResource(R.string.select_at_least_one)
+                f.allowOnly && f.allowlistId == null -> stringResource(R.string.mode_need_list)
+                !f.valid -> stringResource(R.string.select_at_least_one)
                 else -> null
             }
             Column {

@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import id.asjelita.lessaddiction.LessAddictionApp
+import id.asjelita.lessaddiction.engine.vpn.DnsVpnService
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -15,7 +16,9 @@ class BootReceiver : BroadcastReceiver() {
         val app = context.applicationContext as LessAddictionApp
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                ReminderService.sync(context, app.container.settings.current().reminderEnabled)
+                val s = app.container.settings.current()
+                ReminderService.sync(context, s.reminderEnabled)
+                DnsVpnService.sync(context, s.siteBlockingEnabled)
             } finally {
                 pending.finish()
             }

@@ -25,6 +25,7 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Layanan latar depan pengingat sosmed (dibawa dari Pengingat Sosmed).
@@ -36,9 +37,12 @@ class ReminderService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var loop: Job? = null
 
+    private lateinit var overlay: ReminderOverlay
+
     override fun onCreate() {
         super.onCreate()
         createChannels(this)
+        overlay = ReminderOverlay(this)
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -61,6 +65,7 @@ class ReminderService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        overlay.dismiss()
         super.onDestroy()
     }
 
@@ -82,6 +87,12 @@ class ReminderService : Service() {
         if (!pm.isInteractive) return // layar mati: hemat baterai
 
         val snap = container.usageReader.readToday(settings.socialApps)
+
+        // Tutup overlay bila pengguna sudah meninggalkan aplikasi sosmed.
+        if (overlay.isShowing && (snap.currentPackage == null || snap.currentPackage !in settings.socialApps)) {
+            withContext(Dispatchers.Main) { overlay.dismiss() }
+        }
+
         val intervalMs = settings.reminderIntervalMin * 60_000L
         val limitMs = settings.dailyLimitMin * 60_000L
         val fmt = { ms: Long -> Durations.format(resources, ms) }
@@ -102,10 +113,18 @@ class ReminderService : Service() {
             val last = if (state.getLong("sessStart", 0) == snap.sessionStart) state.getInt("sessStep", 0) else 0
             if (step >= 1 && step > last) {
                 state.edit().putLong("sessStart", snap.sessionStart).putInt("sessStep", step).apply()
-                alert(
-                    nm,
-                    getString(R.string.alert_session_title, fmt(step * intervalMs)),
-                    getString(R.string.alert_session_text, fmt(snap.socialMs)),
+                val pkg = snap.currentPackage.orEmpty()
+                val label = container.usageReader.labelFor(pkg)
+                remind(
+                    nm = nm,
+                    useOverlay = settings.reminderOverlay,
+                    pkg = pkg,
+                    title = getString(R.string.overlay_passed, fmt(step * intervalMs)),
+                    subtitle = getString(R.string.overlay_on_app, label),
+                    message = awarenessMessage(step),
+                    meta = getString(R.string.overlay_today_total, fmt(snap.socialMs)),
+                    notifTitle = getString(R.string.alert_session_title, fmt(step * intervalMs)),
+                    notifText = getString(R.string.alert_session_text, fmt(snap.socialMs)),
                 )
                 return
             }
@@ -118,14 +137,48 @@ class ReminderService : Service() {
             val last = if (state.getLong("dayKey", 0) == day) state.getInt("dayStep", 0) else 0
             if (step > last) {
                 state.edit().putLong("dayKey", day).putInt("dayStep", step).apply()
-                alert(
-                    nm,
-                    getString(R.string.alert_limit_title),
-                    getString(R.string.alert_limit_text, fmt(snap.socialMs), fmt(limitMs)),
+                val pkg = snap.currentPackage.orEmpty()
+                remind(
+                    nm = nm,
+                    useOverlay = settings.reminderOverlay,
+                    pkg = pkg,
+                    title = getString(R.string.alert_limit_title),
+                    subtitle = getString(R.string.overlay_on_app, container.usageReader.labelFor(pkg)),
+                    message = getString(R.string.alert_limit_text, fmt(snap.socialMs), fmt(limitMs)),
+                    meta = getString(R.string.overlay_today_total, fmt(snap.socialMs)),
+                    notifTitle = getString(R.string.alert_limit_title),
+                    notifText = getString(R.string.alert_limit_text, fmt(snap.socialMs), fmt(limitMs)),
                 )
             }
         }
     }
+
+    /** Overlay di atas aplikasi bila diizinkan; bila tidak, notifikasi biasa (cadangan). */
+    private suspend fun remind(
+        nm: NotificationManager,
+        useOverlay: Boolean,
+        pkg: String,
+        title: String,
+        subtitle: String,
+        message: String,
+        meta: String,
+        notifTitle: String,
+        notifText: String,
+    ) {
+        val shown = useOverlay && withContext(Dispatchers.Main) {
+            overlay.show(pkg, title, subtitle, message, meta)
+        }
+        if (!shown) alert(nm, notifTitle, notifText)
+    }
+
+    private fun awarenessMessage(step: Int): String = getString(
+        when (step % 4) {
+            1 -> R.string.reminder_msg_1
+            2 -> R.string.reminder_msg_2
+            3 -> R.string.reminder_msg_3
+            else -> R.string.reminder_msg_4
+        },
+    )
 
     private fun openApp(): PendingIntent = PendingIntent.getActivity(
         this, 0,
@@ -164,7 +217,7 @@ class ReminderService : Service() {
         private const val CH_ALERT = "reminder"
         private const val ID_STATUS = 1
         private const val ID_ALERT = 2
-        private const val TICK_MS = 30_000L
+        private const val TICK_MS = 20_000L
         private const val STATE = "reminder_state"
 
         fun createChannels(ctx: Context) {

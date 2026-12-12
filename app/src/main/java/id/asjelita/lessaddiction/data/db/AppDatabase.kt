@@ -22,7 +22,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         SessionTargetEntity::class,
         PauseEventEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,6 +30,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun blockEvents(): BlockEventDao
     abstract fun schedules(): ScheduleDao
     abstract fun focus(): FocusDao
+    abstract fun websites(): WebsiteDao
+    abstract fun allowlists(): AllowlistDao
 
     companion object {
         /** Versi 1 → 2: target sesi, jeda jadwal, dan riwayat jeda. Data lama tetap aman. */
@@ -50,9 +52,16 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        /** Versi 2 → 3: mode "semua kecuali daftar diizinkan" untuk sesi. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE `focus_sessions` ADD COLUMN `allowlistId` INTEGER")
+            }
+        }
+
         fun create(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "lessaddiction.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
     }
 }

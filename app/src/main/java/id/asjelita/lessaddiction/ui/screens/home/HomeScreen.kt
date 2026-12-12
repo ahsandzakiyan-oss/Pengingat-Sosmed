@@ -96,7 +96,7 @@ fun HomeScreen(
         }
 
         // Status blokir dari mesin blokir (data asli)
-        val anyBlocking = block.blocked.isNotEmpty()
+        val anyBlocking = block.anyBlocking
         val active = anyBlocking && state.accessibilityOn
         val runningSchedule = block.running.firstOrNull { !it.paused }
         val (pill, desc) = when {

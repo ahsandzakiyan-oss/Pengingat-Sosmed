@@ -12,6 +12,10 @@ data class AppSettings(
     val onboardingDone: Boolean = false,
     /** Saklar "Blokir sekarang". Di Fase 3 ditambah Blokir Cepat dan jadwal. */
     val blockingActive: Boolean = false,
+    /** Tampilkan pengingat di atas aplikasi (overlay); bila izin tidak ada, dipakai notifikasi. */
+    val reminderOverlay: Boolean = true,
+    /** Blokir situs lewat VPN lokal (Fase 4). */
+    val siteBlockingEnabled: Boolean = false,
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */

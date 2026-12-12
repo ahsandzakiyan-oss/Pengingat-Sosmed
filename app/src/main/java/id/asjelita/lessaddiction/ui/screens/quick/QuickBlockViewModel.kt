@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import id.asjelita.lessaddiction.AppContainer
 import id.asjelita.lessaddiction.data.apps.InstalledApp
+import id.asjelita.lessaddiction.data.db.AllowlistWithApps
+import id.asjelita.lessaddiction.data.db.BlockedWebsiteEntity
 import id.asjelita.lessaddiction.data.db.SessionKind
 import id.asjelita.lessaddiction.ui.common.container
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,13 +24,21 @@ data class QuickForm(
     val strict: Boolean,
     val query: String = "",
     val selected: Set<String> = emptySet(),
-)
+    val sites: Set<String> = emptySet(),
+    val allowOnly: Boolean = false,
+    val allowlistId: Long? = null,
+) {
+    val valid: Boolean get() = if (allowOnly) allowlistId != null else selected.isNotEmpty() || sites.isNotEmpty()
+}
 
 data class QuickUiState(
     val loading: Boolean = true,
     val apps: List<InstalledApp> = emptyList(),
     val form: QuickForm = QuickForm(30, false),
     val sessionRunning: Boolean = false,
+    val websites: List<BlockedWebsiteEntity> = emptyList(),
+    val allowlists: List<AllowlistWithApps> = emptyList(),
+    val siteFilterOn: Boolean = false,
 )
 
 class QuickBlockViewModel(private val c: AppContainer, val kind: String) : ViewModel() {
@@ -39,9 +49,14 @@ class QuickBlockViewModel(private val c: AppContainer, val kind: String) : ViewM
     )
     private val running = c.blockingState.state(5_000).map { it.activeSession != null }
 
-    val state: StateFlow<QuickUiState> = combine(apps, form, running) { list, f, r ->
+    private val extras = combine(c.websites.all, c.allowlists.all, c.settings.settings) { w, a, s -> Triple(w, a, s.siteBlockingEnabled) }
+
+    val state: StateFlow<QuickUiState> = combine(apps, form, running, extras) { list, f, r, ex ->
         val q = f.query.trim()
         QuickUiState(
+            websites = ex.first,
+            allowlists = ex.second,
+            siteFilterOn = ex.third,
             loading = list == null,
             apps = list.orEmpty()
                 .filter { q.isEmpty() || it.label.contains(q, ignoreCase = true) }
@@ -68,10 +83,17 @@ class QuickBlockViewModel(private val c: AppContainer, val kind: String) : ViewM
         form.value = form.value.copy(selected = if (pkg in sel) sel - pkg else sel + pkg)
     }
 
+    fun setAllowOnly(on: Boolean) { form.value = form.value.copy(allowOnly = on) }
+    fun setAllowlist(id: Long) { form.value = form.value.copy(allowlistId = id) }
+    fun toggleSite(domain: String) {
+        val s = form.value.sites
+        form.value = form.value.copy(sites = if (domain in s) s - domain else s + domain)
+    }
+
     fun start(onStarted: () -> Unit) = viewModelScope.launch {
         val f = form.value
-        if (f.selected.isEmpty()) return@launch
-        c.focus.start(kind, f.minutes, f.strict, f.selected)
+        if (!f.valid) return@launch
+        c.focus.start(kind, f.minutes, f.strict, f.selected, f.sites, if (f.allowOnly) f.allowlistId else null)
         onStarted()
     }
 

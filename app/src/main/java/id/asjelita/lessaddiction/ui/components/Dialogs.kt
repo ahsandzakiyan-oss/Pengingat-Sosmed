@@ -105,7 +105,7 @@ fun AppIcon(packageName: String, size: Dp = 40.dp) {
 
 /** Kolom pencarian minimalis. */
 @Composable
-fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: String) {
+fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: String, showIcon: Boolean = true) {
     val shape = RoundedCornerShape(16.dp)
     Row(
         Modifier
@@ -116,8 +116,10 @@ fun SearchField(value: String, onValueChange: (String) -> Unit, placeholder: Str
             .padding(horizontal = 14.dp, vertical = 13.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = La.colors.textSecondary, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(10.dp))
+        if (showIcon) {
+            Icon(painterResource(R.drawable.ic_search), contentDescription = null, tint = La.colors.textSecondary, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(10.dp))
+        }
         Box(Modifier.weight(1f)) {
             if (value.isEmpty()) {
                 Text(placeholder, style = MaterialTheme.typography.bodyLarge, color = La.colors.textSecondary)

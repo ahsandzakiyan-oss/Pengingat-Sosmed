@@ -10,6 +10,10 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <!-- Hanya untuk meneruskan pertanyaan DNS saat Blokir situs dinyalakan. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Pengingat di atas aplikasi yang sedang dipakai (diizinkan pengguna di Pengaturan). -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <!-- Agar nama aplikasi lain bisa ditampilkan di statistik dan daftar blokir. -->
     <queries>
@@ -64,6 +68,16 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
+        </service>
+
+        <!-- Blokir situs: VPN lokal yang hanya menyaring DNS. Tidak ada data yang dikirim keluar selain pertanyaan DNS biasa. -->
+        <service
+            android:name=".engine.vpn.DnsVpnService"
+            android:exported="true"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
         </service>
 
         <service

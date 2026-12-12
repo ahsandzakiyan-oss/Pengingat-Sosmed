@@ -14,7 +14,8 @@ app/src/main/java/id/asjelita/lessaddiction/
   data/          Room (db/), daftar blokir, aplikasi terpasang, DataStore (settings/)
   engine/
     analytics/   pembaca data penggunaan Android
-    reminder/    layanan pengingat sosmed (dari Pengingat Sosmed)
+    reminder/    layanan pengingat sosmed + kartu pengingat di atas aplikasi (overlay)
+    vpn/         penyaring DNS lokal untuk blokir situs
     blocking/    blokir aplikasi lewat Aksesibilitas + layar blokir
     blocking/    + notifikasi sesi (hitung mundur, selesai)
 ```

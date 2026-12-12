@@ -7,11 +7,25 @@ import kotlinx.coroutines.flow.map
 
 class FocusRepository(private val db: AppDatabase) {
 
-    suspend fun start(kind: String, minutes: Int, strict: Boolean, apps: Set<String>): Long {
+    suspend fun start(
+        kind: String,
+        minutes: Int,
+        strict: Boolean,
+        apps: Set<String>,
+        sites: Set<String> = emptySet(),
+        allowlistId: Long? = null,
+    ): Long {
         val now = System.currentTimeMillis()
         return db.focus().start(
-            FocusSessionEntity(kind = kind, startedAt = now, plannedEndAt = now + minutes * 60_000L, strict = strict),
-            apps,
+            FocusSessionEntity(
+                kind = kind,
+                startedAt = now,
+                plannedEndAt = now + minutes * 60_000L,
+                strict = strict,
+                allowlistId = allowlistId,
+            ),
+            if (allowlistId != null) emptySet() else apps,
+            sites,
         )
     }
 

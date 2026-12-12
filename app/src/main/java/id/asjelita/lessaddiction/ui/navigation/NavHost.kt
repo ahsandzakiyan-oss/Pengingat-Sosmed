@@ -28,6 +28,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistEditorScreen
+import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistsScreen
 import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
 import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
 import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
@@ -102,7 +104,15 @@ fun LessAddictionNavHost() {
             popExitTransition = { fadeOut(tween(120)) },
         ) {
             composable(Dest.HOME.route) { HomeScreen(onOpen = ::go, onQuick = { nav.navigate("quick/$it") }) }
-            composable(Dest.BLOCK.route) { BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }) }
+            composable(Dest.BLOCK.route) {
+                BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }, onAllowlists = { nav.navigate("allowlists") })
+            }
+            composable("allowlists") {
+                AllowlistsScreen(onBack = { nav.popBackStack() }, onEdit = { nav.navigate("allowlist_edit/$it") })
+            }
+            composable("allowlist_edit/{id}", arguments = listOf(navArgument("id") { type = NavType.LongType })) { entry ->
+                AllowlistEditorScreen(id = entry.arguments?.getLong("id") ?: 0L, onClose = { nav.popBackStack() })
+            }
             composable(PICK_APPS) { AppPickerScreen(onClose = { nav.popBackStack() }) }
             composable(Dest.SCHEDULE.route) {
                 ScheduleScreen(

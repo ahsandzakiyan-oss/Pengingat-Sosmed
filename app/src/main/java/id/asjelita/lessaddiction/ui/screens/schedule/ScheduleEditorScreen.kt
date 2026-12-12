@@ -45,6 +45,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.ui.common.TimeFormat
 import id.asjelita.lessaddiction.ui.components.AppCheckRow
+import id.asjelita.lessaddiction.ui.components.BlockModeCard
+import id.asjelita.lessaddiction.ui.components.SiteChecklist
 import id.asjelita.lessaddiction.ui.components.ChipScroller
 import id.asjelita.lessaddiction.ui.components.ConfirmDialog
 import id.asjelita.lessaddiction.ui.components.LaButton
@@ -130,20 +132,29 @@ fun ScheduleEditorScreen(id: Long, onClose: () -> Unit) {
                         )
                     }
                 }
-                SectionLabel(stringResource(R.string.apps_to_block) + " (${f.apps.size})")
-                SearchField(f.query, vm::setQuery, stringResource(R.string.picker_search))
-                Text(
-                    stringResource(R.string.sites_phase4),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = La.colors.textSecondary,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                Spacer(Modifier.height(12.dp))
+                BlockModeCard(
+                    allowOnly = f.allowOnly,
+                    onMode = { vm.setAllowOnly(it) },
+                    allowlists = state.allowlists,
+                    allowlistId = f.allowlistId,
+                    onAllowlist = { vm.setAllowlist(it) },
                 )
+                SectionLabel(stringResource(R.string.sites_to_block) + " (${f.sites.size})")
+                SiteChecklist(state.websites, f.sites, state.siteFilterOn) { vm.toggleSite(it) }
+                if (!f.allowOnly) {
+                    SectionLabel(stringResource(R.string.apps_to_block) + " (${f.apps.size})")
+                    SearchField(f.query, vm::setQuery, stringResource(R.string.picker_search))
+                    Spacer(Modifier.height(8.dp))
+                }
             }
-            if (state.loading) {
+            if (!f.allowOnly && state.loading) {
                 item { Text(stringResource(R.string.picker_loading), color = La.colors.textSecondary, modifier = Modifier.padding(16.dp)) }
             }
-            items(state.apps, key = { it.packageName }) { app ->
-                AppCheckRow(app.packageName, app.label, checked = app.packageName in f.apps) { vm.toggleApp(app.packageName) }
+            if (!f.allowOnly) {
+                items(state.apps, key = { it.packageName }) { app ->
+                    AppCheckRow(app.packageName, app.label, checked = app.packageName in f.apps) { vm.toggleApp(app.packageName) }
+                }
             }
         }
 
@@ -155,7 +166,7 @@ fun ScheduleEditorScreen(id: Long, onClose: () -> Unit) {
         ) {
             Column {
                 if (!f.valid && !state.loading) {
-                    Text(stringResource(R.string.schedule_invalid), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+                    Text(stringResource(if (f.allowOnly && f.allowlistId == null) R.string.mode_need_list else R.string.schedule_invalid), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
                     Spacer(Modifier.height(8.dp))
                 }
                 LaButton(

@@ -27,6 +27,8 @@ data class PermissionStatus(
     val notifications: Boolean = false,
     val batteryUnrestricted: Boolean = false,
     val accessibility: Boolean = false,
+    val overlay: Boolean = false,
+    val vpnRunning: Boolean = false,
 )
 
 data class SettingsUiState(
@@ -57,6 +59,8 @@ class SettingsViewModel(
         notifications = Permissions.hasNotifications(app),
         batteryUnrestricted = Permissions.isBatteryUnrestricted(app),
         accessibility = BlockAccessibilityService.isEnabled(app),
+        overlay = android.provider.Settings.canDrawOverlays(app),
+        vpnRunning = id.asjelita.lessaddiction.engine.vpn.DnsVpnService.running,
     )
 
     fun setTheme(mode: ThemeMode) = viewModelScope.launch { repo.setTheme(mode) }
@@ -67,6 +71,7 @@ class SettingsViewModel(
     }
 
     fun setInterval(min: Int) = viewModelScope.launch { repo.setInterval(min) }
+    fun setReminderOverlay(on: Boolean) = viewModelScope.launch { repo.setReminderOverlay(on) }
     fun setDailyLimit(min: Int) = viewModelScope.launch { repo.setDailyLimit(min) }
     fun setSocialApp(pkg: String, counted: Boolean) = viewModelScope.launch { repo.setSocialApp(pkg, counted) }
 

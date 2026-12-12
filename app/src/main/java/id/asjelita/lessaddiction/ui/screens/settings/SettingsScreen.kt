@@ -18,7 +18,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
 import androidx.compose.runtime.mutableStateOf
+import id.asjelita.lessaddiction.ui.components.ConfirmDialog
+import id.asjelita.lessaddiction.ui.components.LaButton
+import id.asjelita.lessaddiction.ui.screens.quick.CustomDurationDialog
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import id.asjelita.lessaddiction.engine.blocking.BlockAccessibilityService
@@ -48,7 +54,8 @@ import id.asjelita.lessaddiction.ui.components.ScreenHeader
 import id.asjelita.lessaddiction.ui.components.SectionLabel
 import id.asjelita.lessaddiction.ui.theme.La
 
-private val INTERVALS = listOf(10, 15, 20, 30, 45, 60)
+private val INTERVALS = listOf(5, 10, 15, 30)
+private const val CUSTOM = -1
 private val LIMITS = listOf(30, 45, 60, 90, 120, 180, 240)
 
 @Composable
@@ -60,6 +67,36 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
     val p = state.permissions
 
     var showDisclosure by remember { mutableStateOf(false) }
+    var showOverlayDisclosure by remember { mutableStateOf(false) }
+    var customInterval by remember { mutableStateOf(false) }
+    if (showOverlayDisclosure) {
+        ConfirmDialog(
+            title = stringResource(R.string.overlay_disclosure_title),
+            text = stringResource(R.string.overlay_disclosure_body),
+            confirmLabel = stringResource(R.string.btn_agree_open),
+            onConfirm = {
+                showOverlayDisclosure = false
+                runCatching {
+                    ctx.startActivity(
+                        Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:${ctx.packageName}"))
+                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
+            },
+            onDismiss = { showOverlayDisclosure = false },
+        )
+    }
+    if (customInterval) {
+        CustomDurationDialog(
+            initial = s.reminderIntervalMin,
+            max = 120,
+            onConfirm = {
+                vm.setInterval(it)
+                customInterval = false
+            },
+            onDismiss = { customInterval = false },
+        )
+    }
     if (showDisclosure) {
         AccessibilityDisclosureDialog(
             onAgree = {
@@ -115,7 +152,44 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
             Spacer(Modifier.height(18.dp))
             Text(stringResource(R.string.reminder_interval), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
             Spacer(Modifier.height(8.dp))
-            ChipScroller(INTERVALS.map { it to Durations.formatMinutes(res, it) }, s.reminderIntervalMin) { vm.setInterval(it) }
+            val custom = s.reminderIntervalMin !in INTERVALS
+            ChipScroller(
+                INTERVALS.map { it to Durations.formatMinutes(res, it) } +
+                    (CUSTOM to (if (custom) Durations.formatMinutes(res, s.reminderIntervalMin) else stringResource(R.string.duration_custom))),
+                if (custom) CUSTOM else s.reminderIntervalMin,
+            ) { v ->
+                if (v == CUSTOM) {
+                    customInterval = true
+                } else {
+                    vm.setInterval(v)
+                }
+            }
+            Spacer(Modifier.height(16.dp))
+            // Pengingat di atas aplikasi (overlay)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.reminder_overlay), style = MaterialTheme.typography.titleSmall, color = La.colors.textPrimary)
+                    Spacer(Modifier.height(2.dp))
+                    Text(stringResource(R.string.reminder_overlay_desc), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+                }
+                Spacer(Modifier.width(12.dp))
+                LaSwitch(s.reminderOverlay) { on ->
+                    vm.setReminderOverlay(on)
+                    if (on && !p.overlay) showOverlayDisclosure = true
+                }
+            }
+            if (s.reminderOverlay && !p.overlay) {
+                Spacer(Modifier.height(10.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        stringResource(R.string.reminder_overlay_needs),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = La.colors.textPrimary,
+                        modifier = Modifier.weight(1f),
+                    )
+                    LaButton(stringResource(R.string.btn_allow), onClick = { showOverlayDisclosure = true }, primary = false)
+                }
+            }
             Spacer(Modifier.height(16.dp))
             Text(stringResource(R.string.reminder_limit), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
             Spacer(Modifier.height(8.dp))
@@ -159,8 +233,16 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel(factory = SettingsViewModel
                     showDisclosure = true
                 }
                 Divider()
-                FeatureRow(R.drawable.ic_globe, stringResource(R.string.perm_vpn), stringResource(R.string.block_sites_empty_desc)) {
-                    PhaseBadge(4)
+                PermissionRow(R.drawable.ic_bell, R.string.perm_overlay, R.string.perm_overlay_desc, p.overlay) {
+                    showOverlayDisclosure = true
+                }
+                Divider()
+                FeatureRow(R.drawable.ic_globe, stringResource(R.string.perm_vpn), stringResource(R.string.perm_vpn_desc)) {
+                    Text(
+                        stringResource(if (p.vpnRunning) R.string.vpn_status_on else R.string.vpn_status_off),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = La.colors.textSecondary,
+                    )
                 }
             }
         }

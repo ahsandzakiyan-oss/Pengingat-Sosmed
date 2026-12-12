@@ -36,6 +36,8 @@ class BlockAccessibilityService : AccessibilityService() {
     @Volatile private var inputs = BlockInputs()
     @Volatile private var essentials: Set<String> = emptySet()
     @Volatile private var foreground: String? = null
+    @Volatile private var launchable: Set<String> = emptySet()
+    private var launchableAt = 0L
 
     @Volatile private var lastPkg: String? = null
     @Volatile private var lastAt = 0L
@@ -59,8 +61,18 @@ class BlockAccessibilityService : AccessibilityService() {
         }
     }
 
+    private fun refreshLaunchable() {
+        val now = SystemClock.elapsedRealtime()
+        if (launchable.isNotEmpty() && now - launchableAt < 5 * 60_000) return
+        launchableAt = now
+        launchable = packageManager.queryIntentActivities(
+            Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0,
+        ).mapNotNull { it.activityInfo?.packageName }.toSet() - essentials
+    }
+
     private suspend fun tick() {
         val c = (application as LessAddictionApp).container
+        refreshLaunchable()
         val state = BlockPolicy.evaluate(inputs, System.currentTimeMillis())
         state.expiredSessions.forEach { s ->
             c.focus.complete(s.id, s.plannedEndAt)
@@ -70,7 +82,7 @@ class BlockAccessibilityService : AccessibilityService() {
 
         val fg = foreground ?: return
         if (fg in essentials || fg == packageName) return
-        val source = state.blocked[fg] ?: return
+        val source = state.sourceFor(fg, launchable) ?: return
         block(fg, source.name)
     }
 
@@ -81,7 +93,7 @@ class BlockAccessibilityService : AccessibilityService() {
         foreground = pkg
         if (pkg in essentials || pkg == packageName) return
 
-        val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).blocked[pkg] ?: return
+        val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).sourceFor(pkg, launchable) ?: return
         block(pkg, source.name)
     }
 

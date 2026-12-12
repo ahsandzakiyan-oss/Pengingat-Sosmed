@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.engine.reminder.ReminderService
+import id.asjelita.lessaddiction.engine.vpn.DnsVpnService
 import id.asjelita.lessaddiction.ui.navigation.LessAddictionNavHost
 import id.asjelita.lessaddiction.ui.screens.onboarding.OnboardingScreen
 import id.asjelita.lessaddiction.ui.theme.La
@@ -64,7 +65,9 @@ class MainActivity : ComponentActivity() {
         // Pastikan layanan pengingat sesuai pengaturan (mis. setelah izin baru diberikan).
         val repo = (application as LessAddictionApp).container.settings
         lifecycleScope.launch {
-            ReminderService.sync(this@MainActivity, repo.current().reminderEnabled)
+            val s = repo.current()
+            ReminderService.sync(this@MainActivity, s.reminderEnabled)
+            if (s.siteBlockingEnabled) DnsVpnService.sync(this@MainActivity, true)
         }
     }
 }

@@ -190,7 +190,8 @@ private fun ScheduleCard(
                 Spacer(Modifier.height(2.dp))
                 Text(
                     TimeFormat.window(s.startMinute, s.endMinute, res, locale) + " · " + TimeFormat.days(s.days, res, locale) +
-                        " · " + stringResource(R.string.schedule_apps_count, s.apps.size),
+                        " · " + (if (s.allowlistId != null) stringResource(R.string.mode_all_except) else stringResource(R.string.schedule_apps_count, s.apps.size)) +
+                        (if (s.sites.isNotEmpty()) " · " + s.sites.size + " " + stringResource(R.string.tab_websites).lowercase() else ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = La.colors.textSecondary,
                 )

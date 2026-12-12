@@ -90,12 +90,15 @@ abstract class ScheduleDao {
 
     /** Simpan jadwal beserta hari dan aplikasinya dalam satu transaksi. */
     @androidx.room.Transaction
-    open suspend fun save(s: ScheduleEntity, days: Set<Int>, apps: Set<String>): Long {
+    open suspend fun save(s: ScheduleEntity, days: Set<Int>, apps: Set<String>, sites: Set<String>): Long {
         val id = if (s.id == 0L) insert(s) else s.id.also { update(s) }
         clearDays(id)
         clearTargets(id)
         insertDays(days.map { ScheduleDayEntity(id, it) })
-        insertTargets(apps.map { ScheduleTargetEntity(id, TargetKind.APP, it) })
+        insertTargets(
+            apps.map { ScheduleTargetEntity(id, TargetKind.APP, it) } +
+                sites.map { ScheduleTargetEntity(id, TargetKind.WEBSITE, it) },
+        )
         return id
     }
 }
@@ -109,9 +112,12 @@ abstract class FocusDao {
     abstract suspend fun insertTargets(t: List<SessionTargetEntity>)
 
     @androidx.room.Transaction
-    open suspend fun start(s: FocusSessionEntity, apps: Set<String>): Long {
+    open suspend fun start(s: FocusSessionEntity, apps: Set<String>, sites: Set<String>): Long {
         val id = insertSession(s)
-        insertTargets(apps.map { SessionTargetEntity(id, TargetKind.APP, it) })
+        insertTargets(
+            apps.map { SessionTargetEntity(id, TargetKind.APP, it) } +
+                sites.map { SessionTargetEntity(id, TargetKind.WEBSITE, it) },
+        )
         return id
     }
 
@@ -126,4 +132,71 @@ abstract class FocusDao {
 
     @Query("SELECT * FROM focus_sessions WHERE startedAt >= :since OR endedAt IS NULL")
     abstract fun observeSince(since: Long): Flow<List<FocusSessionEntity>>
+}
+
+@Dao
+interface WebsiteDao {
+    @Query("SELECT * FROM blocked_websites ORDER BY category COLLATE NOCASE, domain")
+    fun observeAll(): Flow<List<BlockedWebsiteEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insert(site: BlockedWebsiteEntity): Long
+
+    @androidx.room.Update(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun update(site: BlockedWebsiteEntity)
+
+    @Query("UPDATE blocked_websites SET enabled = :on WHERE id = :id")
+    suspend fun setEnabled(id: Long, on: Boolean)
+
+    @Query("DELETE FROM blocked_websites WHERE id = :id")
+    suspend fun delete(id: Long)
+}
+
+data class AllowlistWithApps(
+    @androidx.room.Embedded val list: AllowlistEntity,
+    @androidx.room.Relation(parentColumn = "id", entityColumn = "allowlistId")
+    val apps: List<AllowlistAppEntity>,
+)
+
+@Dao
+abstract class AllowlistDao {
+    @androidx.room.Transaction
+    @Query("SELECT * FROM allowlists ORDER BY name COLLATE NOCASE")
+    abstract fun observeAll(): Flow<List<AllowlistWithApps>>
+
+    @androidx.room.Transaction
+    @Query("SELECT * FROM allowlists WHERE id = :id")
+    abstract suspend fun get(id: Long): AllowlistWithApps?
+
+    @Insert
+    abstract suspend fun insert(list: AllowlistEntity): Long
+
+    @androidx.room.Update
+    abstract suspend fun update(list: AllowlistEntity)
+
+    @Query("DELETE FROM allowlists WHERE id = :id")
+    abstract suspend fun delete(id: Long)
+
+    @Query("UPDATE schedules SET allowlistId = NULL WHERE allowlistId = :id")
+    abstract suspend fun detachFromSchedules(id: Long)
+
+    @Query("DELETE FROM allowlist_apps WHERE allowlistId = :id")
+    abstract suspend fun clearApps(id: Long)
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    abstract suspend fun insertApps(apps: List<AllowlistAppEntity>)
+
+    @androidx.room.Transaction
+    open suspend fun save(list: AllowlistEntity, apps: Set<String>): Long {
+        val id = if (list.id == 0L) insert(list) else list.id.also { update(list) }
+        clearApps(id)
+        insertApps(apps.map { AllowlistAppEntity(id, it) })
+        return id
+    }
+
+    @androidx.room.Transaction
+    open suspend fun remove(id: Long) {
+        detachFromSchedules(id)
+        delete(id)
+    }
 }

@@ -6,6 +6,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import id.asjelita.lessaddiction.AppContainer
 import id.asjelita.lessaddiction.data.apps.InstalledApp
+import id.asjelita.lessaddiction.data.db.AllowlistWithApps
+import id.asjelita.lessaddiction.data.db.BlockedWebsiteEntity
 import id.asjelita.lessaddiction.data.db.TargetKind
 import id.asjelita.lessaddiction.ui.common.container
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +27,13 @@ data class ScheduleForm(
     val apps: Set<String> = emptySet(),
     val enabled: Boolean = true,
     val query: String = "",
+    val sites: Set<String> = emptySet(),
+    val allowOnly: Boolean = false,
+    val allowlistId: Long? = null,
 ) {
-    val valid: Boolean get() = name.isNotBlank() && days.isNotEmpty() && apps.isNotEmpty()
+    val valid: Boolean
+        get() = name.isNotBlank() && days.isNotEmpty() &&
+            (if (allowOnly) allowlistId != null else apps.isNotEmpty() || sites.isNotEmpty())
 }
 
 data class EditorUiState(
@@ -35,6 +42,9 @@ data class EditorUiState(
     val form: ScheduleForm = ScheduleForm(),
     val apps: List<InstalledApp> = emptyList(),
     val locked: Boolean = false,
+    val websites: List<BlockedWebsiteEntity> = emptyList(),
+    val allowlists: List<AllowlistWithApps> = emptyList(),
+    val siteFilterOn: Boolean = false,
 )
 
 class ScheduleEditorViewModel(private val c: AppContainer, private val id: Long) : ViewModel() {
@@ -43,9 +53,14 @@ class ScheduleEditorViewModel(private val c: AppContainer, private val id: Long)
     private val apps = MutableStateFlow<List<InstalledApp>>(emptyList())
     private val locked = c.blockingState.state(5_000).map { it.strictLocked }
 
-    val state: StateFlow<EditorUiState> = combine(form, apps, locked) { f, list, l ->
+    private val extras = combine(c.websites.all, c.allowlists.all, c.settings.settings) { w, a, s -> Triple(w, a, s.siteBlockingEnabled) }
+
+    val state: StateFlow<EditorUiState> = combine(form, apps, locked, extras) { f, list, l, ex ->
         val q = f?.query?.trim().orEmpty()
         EditorUiState(
+            websites = ex.first,
+            allowlists = ex.second,
+            siteFilterOn = ex.third,
             loading = f == null,
             isNew = id == 0L,
             form = f ?: ScheduleForm(),
@@ -74,6 +89,9 @@ class ScheduleEditorViewModel(private val c: AppContainer, private val id: Long)
                         days = d.days.map { it.dayOfWeek }.toSet(),
                         apps = d.targets.filter { it.kind == TargetKind.APP }.map { it.value }.toSet(),
                         enabled = d.schedule.enabled,
+                        sites = d.targets.filter { it.kind == TargetKind.WEBSITE }.map { it.value }.toSet(),
+                        allowOnly = d.schedule.allowlistId != null,
+                        allowlistId = d.schedule.allowlistId,
                     )
                 }
             }
@@ -91,11 +109,14 @@ class ScheduleEditorViewModel(private val c: AppContainer, private val id: Long)
     fun toggleDay(d: Int) = edit { f -> f.copy(days = if (d in f.days) f.days - d else f.days + d) }
     fun toggleApp(p: String) = edit { f -> f.copy(apps = if (p in f.apps) f.apps - p else f.apps + p) }
     fun setQuery(q: String) = edit { it.copy(query = q) }
+    fun setAllowOnly(on: Boolean) = edit { it.copy(allowOnly = on) }
+    fun setAllowlist(id: Long) = edit { it.copy(allowlistId = id) }
+    fun toggleSite(d: String) = edit { f -> f.copy(sites = if (d in f.sites) f.sites - d else f.sites + d) }
 
     fun save(onDone: () -> Unit) = viewModelScope.launch {
         val f = form.value ?: return@launch
         if (!f.valid || state.value.locked) return@launch
-        c.schedules.save(id, f.name, f.startMinute, f.endMinute, f.enabled, f.days, f.apps)
+        c.schedules.save(id, f.name, f.startMinute, f.endMinute, f.enabled, f.days, f.apps, f.sites, if (f.allowOnly) f.allowlistId else null)
         onDone()
     }
 

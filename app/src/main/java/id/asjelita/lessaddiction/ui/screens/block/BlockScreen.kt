@@ -56,7 +56,7 @@ import id.asjelita.lessaddiction.ui.theme.La
 private enum class BlockTab { APPS, WEBSITES }
 
 @Composable
-fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = BlockViewModel.Factory)) {
+fun BlockScreen(onAddApps: () -> Unit, onAllowlists: () -> Unit, vm: BlockViewModel = viewModel(factory = BlockViewModel.Factory)) {
     val state by vm.state.collectAsStateWithLifecycle()
     val ctx = LocalContext.current
     val locale = LocalConfiguration.current.locales[0]
@@ -172,25 +172,19 @@ fun BlockScreen(onAddApps: () -> Unit, vm: BlockViewModel = viewModel(factory = 
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
                 Spacer(Modifier.height(14.dp))
-                LaCard(padding = 8.dp) {
+                LaCard(padding = 8.dp, onClick = onAllowlists) {
                     Column(Modifier.padding(horizontal = 10.dp)) {
                         FeatureRow(
                             icon = R.drawable.ic_shield,
                             title = stringResource(R.string.allowlist_title),
                             description = stringResource(R.string.allowlist_desc),
-                        ) { PhaseBadge(4) }
+                        ) {
+                            Icon(painterResource(R.drawable.ic_chevron_right), contentDescription = null, tint = La.colors.textSecondary)
+                        }
                     }
                 }
             }
-            BlockTab.WEBSITES -> {
-                EmptyState(
-                    icon = R.drawable.ic_globe,
-                    title = stringResource(R.string.block_sites_empty_title),
-                    description = stringResource(R.string.block_sites_empty_desc),
-                ) {
-                    LaButton(stringResource(R.string.btn_add_site), onClick = {}, icon = R.drawable.ic_plus, phase = 4)
-                }
-            }
+            BlockTab.WEBSITES -> WebsitesSection()
         }
         Spacer(Modifier.height(28.dp))
     }

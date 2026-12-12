@@ -88,6 +88,8 @@ data class FocusSessionEntity(
     val endedAt: Long? = null,
     val strict: Boolean = false,
     val completed: Boolean = false,
+    /** Bila diisi: blokir semua aplikasi kecuali daftar diizinkan ini (versi database 3). */
+    val allowlistId: Long? = null,
 )
 
 /** Ringkasan pemakaian per hari per aplikasi, untuk grafik bulanan (Fase 5). day = awal hari (epoch ms). */
