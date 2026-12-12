@@ -26,7 +26,7 @@ jobs:
         run: |
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
           set -o pipefail
-          gradle assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+          gradle testReleaseUnitTest assembleRelease lintRelease --no-daemon --console=plain 2>&1 | tee build.log
 
       - name: Tampilkan error build
         if: failure()
@@ -39,6 +39,38 @@ jobs:
           for i in range(0, min(len(lines), 60), 6):
               chunk = "%0A".join(l.replace("%", "%25")[:600] for l in lines[i:i+6])
               print("::error::" + chunk)
+          PY
+
+      - name: Ringkasan tes dan lint
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          tests = fails = 0
+          for f in glob.glob("app/build/test-results/**/*.xml", recursive=True):
+              r = ET.parse(f).getroot()
+              tests += int(r.get("tests", 0))
+              for tc in r.iter("testcase"):
+                  for fl in list(tc.iter("failure")) + list(tc.iter("error")):
+                      fails += 1
+                      msg = (fl.get("message") or fl.text or "")[:500].replace("%", "%25").replace("\n", "%0A")
+                      print(f"::error::TEST {tc.get('classname')}.{tc.get('name')}: {msg}")
+          print(f"::notice::Unit tests: {tests} run, {fails} failed")
+          issues = []
+          for f in glob.glob("app/build/reports/lint-results-release.xml"):
+              for i in ET.parse(f).getroot().iter("issue"):
+                  loc = i.find("location")
+                  where = f"{loc.get('file','').split('/src/')[-1]}:{loc.get('line','')}" if loc is not None else ""
+                  issues.append((i.get("severity"), i.get("id"), where, i.get("message", "")[:200]))
+          errs = [x for x in issues if x[0] in ("Error", "Fatal")]
+          warns = [x for x in issues if x[0] == "Warning"]
+          print(f"::notice::Lint: {len(errs)} errors, {len(warns)} warnings")
+          for sev, iid, where, msg in errs[:10]:
+              print(f"::error::LINT {iid} {where} {msg}".replace("%", "%25"))
+          from collections import Counter
+          top = Counter(x[1] for x in warns).most_common(12)
+          if top:
+              print("::notice::Lint warnings by id: " + ", ".join(f"{k}={v}" for k, v in top))
           PY
 
       - name: Ganti nama APK
