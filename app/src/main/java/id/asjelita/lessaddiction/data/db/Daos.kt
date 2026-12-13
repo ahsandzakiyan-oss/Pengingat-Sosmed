@@ -241,3 +241,31 @@ abstract class AllowlistDao {
         delete(id)
     }
 }
+
+@Dao
+interface TaskDao {
+    /** Belum selesai dulu (urut ditambahkan), lalu yang selesai (terbaru dulu). */
+    @Query("SELECT * FROM tasks ORDER BY done, CASE WHEN done = 0 THEN createdAt END, doneAt DESC")
+    fun observeAll(): Flow<List<TaskEntity>>
+
+    @Query("SELECT * FROM tasks WHERE done = 0 ORDER BY createdAt")
+    suspend fun open(): List<TaskEntity>
+
+    @Insert
+    suspend fun insert(task: TaskEntity): Long
+
+    @Query("UPDATE tasks SET text = :text WHERE id = :id")
+    suspend fun setText(id: Long, text: String)
+
+    @Query("UPDATE tasks SET done = :done, doneAt = :at WHERE id = :id")
+    suspend fun setDone(id: Long, done: Boolean, at: Long?)
+
+    @Query("DELETE FROM tasks WHERE id = :id")
+    suspend fun delete(id: Long)
+
+    @Query("DELETE FROM tasks WHERE done = 1")
+    suspend fun clearDone()
+
+    @Query("DELETE FROM tasks")
+    suspend fun clear()
+}

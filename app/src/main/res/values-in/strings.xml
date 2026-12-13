@@ -328,4 +328,26 @@
     <string name="shorts_disclosure_title">Tentang Short blocker</string>
     <string name="shorts_disclosure_body">Untuk mengenali Shorts dan Reels, LessAddiction memeriksa susunan layar (nama elemen di layar) pada YouTube dan Instagram, hanya selama Short blocker menyala.\n\n• Tidak membaca atau menyimpan teks, pesan, komentar, atau video.\n• Hanya menekan Kembali saat pemutar Shorts atau Reels terbuka (untuk TikTok: kembali ke layar utama).\n• Tidak ada yang dikirim ke mana pun.\n\nAksesibilitas harus aktif agar fitur ini bekerja.</string>
     <string name="btn_turn_on">Nyalakan</string>
+    <string name="tasks_title">Pengingat tugas</string>
+    <string name="tasks_add_hint">Tulis tugas…</string>
+    <string name="tasks_add">Tambah tugas</string>
+    <string name="tasks_empty_title">Belum ada tugas</string>
+    <string name="tasks_empty_desc">Tulis apa saja yang masih harus dikerjakan. Daftar ini muncul di pop-up pengingat dan layar blokir, supaya teringat saat sedang scroll.</string>
+    <string name="tasks_open_count">Belum selesai (%1$d)</string>
+    <string name="tasks_done_section">Selesai (%1$d)</string>
+    <string name="tasks_clear_done">Hapus yang selesai</string>
+    <string name="tasks_confirm_clear_title">Hapus tugas yang selesai?</string>
+    <string name="tasks_confirm_clear_desc">Tugas yang sudah ditandai selesai akan dihapus.</string>
+    <string name="tasks_delete_desc">Tugas ini akan dihapus.</string>
+    <string name="tasks_edit">Ubah tugas</string>
+    <string name="tasks_show_in_popups">Tampilkan di pop-up</string>
+    <string name="tasks_show_in_popups_desc">Tampilkan tugas yang belum selesai di pop-up pengingat dan layar blokir.</string>
+    <string name="tasks_still">Masih ada %1$d tugas:</string>
+    <string name="tasks_more">+%1$d lainnya</string>
+    <string name="tasks_view">Lihat tugas</string>
+    <string name="tasks_home_empty">Tidak ada tugas tertunda. Ketuk untuk menulis.</string>
+    <string name="tasks_mark_done">Tandai selesai</string>
+    <string name="widget_tasks_name">Pengingat tugas</string>
+    <string name="widget_tasks_desc">Tugas yang belum selesai. Ketuk lingkaran untuk menandai selesai.</string>
+    <string name="widget_tasks_all_done">Semua tugas selesai.</string>
 </resources>

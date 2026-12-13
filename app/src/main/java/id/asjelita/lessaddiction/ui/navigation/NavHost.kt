@@ -27,7 +27,9 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import id.asjelita.lessaddiction.MainActivity
 import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.ui.screens.tasks.TasksScreen
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistEditorScreen
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistsScreen
 import id.asjelita.lessaddiction.ui.screens.backup.BackupScreen
@@ -54,8 +56,14 @@ enum class Dest(val route: String, @StringRes val label: Int, @DrawableRes val i
 const val PICK_APPS = "pick_apps"
 
 @Composable
-fun LessAddictionNavHost() {
+fun LessAddictionNavHost(openRoute: String? = null, onRouteOpened: () -> Unit = {}) {
     val nav = rememberNavController()
+    androidx.compose.runtime.LaunchedEffect(openRoute) {
+        if (openRoute != null) {
+            runCatching { nav.navigate(openRoute) { launchSingleTop = true } }
+            onRouteOpened()
+        }
+    }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
 
@@ -104,7 +112,9 @@ fun LessAddictionNavHost() {
             popEnterTransition = { fadeIn(tween(180)) },
             popExitTransition = { fadeOut(tween(120)) },
         ) {
-            composable(Dest.HOME.route) { HomeScreen(onOpen = ::go, onQuick = { nav.navigate("quick/$it") }) }
+            composable(Dest.HOME.route) {
+                HomeScreen(onOpen = ::go, onQuick = { nav.navigate("quick/$it") }, onTasks = { nav.navigate(MainActivity.ROUTE_TASKS) })
+            }
             composable(Dest.BLOCK.route) {
                 BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }, onAllowlists = { nav.navigate("allowlists") })
             }
@@ -130,6 +140,7 @@ fun LessAddictionNavHost() {
             composable(Dest.INSIGHTS.route) { InsightsScreen() }
             composable(Dest.SETTINGS.route) { SettingsScreen(onBackup = { nav.navigate("backup") }) }
             composable("backup") { BackupScreen(onBack = { nav.popBackStack() }) }
+            composable(MainActivity.ROUTE_TASKS) { TasksScreen(onBack = { nav.popBackStack() }) }
         }
     }
 }

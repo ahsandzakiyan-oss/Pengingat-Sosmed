@@ -6,6 +6,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import id.asjelita.lessaddiction.data.db.AppDatabase
 import id.asjelita.lessaddiction.data.db.ScheduleEntity
+import id.asjelita.lessaddiction.data.db.TaskEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -57,7 +58,7 @@ class MigrationTest {
         }
 
         val room = Room.databaseBuilder(ctx, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
             .allowMainThreadQueries()
             .build()
         try {
@@ -75,6 +76,10 @@ class MigrationTest {
             assertNull(saved.schedule.pausedUntil)
             assertEquals(2, saved.targets.size) // 1 aplikasi + 1 situs
             assertEquals(1, room.focus().observeSince(0).first().size)
+
+            // Tabel pengingat tugas (versi 4)
+            room.tasks().insert(TaskEntity(text = "Balas email", createdAt = 1))
+            assertEquals(listOf("Balas email"), room.tasks().open().map { it.text })
         } finally {
             room.close()
         }

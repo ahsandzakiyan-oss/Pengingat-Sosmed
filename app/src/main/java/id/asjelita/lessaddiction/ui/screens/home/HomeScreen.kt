@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -21,6 +22,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,6 +33,7 @@ import id.asjelita.lessaddiction.engine.Permissions
 import id.asjelita.lessaddiction.engine.analytics.Durations
 import id.asjelita.lessaddiction.ui.common.TimeFormat
 import id.asjelita.lessaddiction.ui.components.ActiveSessionCard
+import id.asjelita.lessaddiction.ui.components.CheckCircle
 import id.asjelita.lessaddiction.ui.components.Divider
 import id.asjelita.lessaddiction.ui.components.EmptyState
 import id.asjelita.lessaddiction.ui.components.FeatureRow
@@ -50,6 +53,7 @@ import java.time.format.DateTimeFormatter
 fun HomeScreen(
     onOpen: (Dest) -> Unit,
     onQuick: (String) -> Unit,
+    onTasks: () -> Unit,
     vm: HomeViewModel = viewModel(factory = HomeViewModel.Factory),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
@@ -152,6 +156,33 @@ fun HomeScreen(
                 icon = R.drawable.ic_block,
                 modifier = Modifier.fillMaxWidth(),
             )
+        }
+
+        // Pengingat tugas
+        SectionLabel(stringResource(R.string.tasks_title))
+        LaCard(onClick = onTasks) {
+            if (state.openTasks.isEmpty()) {
+                Text(stringResource(R.string.tasks_home_empty), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+            } else {
+                Text(
+                    stringResource(R.string.tasks_still, state.openTasks.size),
+                    style = MaterialTheme.typography.titleSmall,
+                    color = La.colors.textPrimary,
+                )
+                state.openTasks.take(3).forEach { t ->
+                    Spacer(Modifier.height(8.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CheckCircle(false)
+                        Spacer(Modifier.width(10.dp))
+                        Text(t.text, style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+                val more = state.openTasks.size - 3
+                if (more > 0) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.tasks_more, more), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+                }
+            }
         }
 
         if (!state.loading && !state.hasUsageAccess) {

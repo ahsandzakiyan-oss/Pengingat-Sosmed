@@ -26,10 +26,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.asjelita.lessaddiction.LessAddictionApp
+import id.asjelita.lessaddiction.MainActivity
 import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.domain.model.AppSettings
 import id.asjelita.lessaddiction.ui.components.IconBubble
 import id.asjelita.lessaddiction.ui.components.LaButton
+import id.asjelita.lessaddiction.ui.components.LaCard
 import id.asjelita.lessaddiction.ui.components.StatusPill
 import id.asjelita.lessaddiction.ui.theme.La
 import id.asjelita.lessaddiction.ui.theme.LessAddictionTheme
@@ -55,6 +57,8 @@ class BlockActivity : ComponentActivity() {
 
         setContent {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            val allTasks by container.tasks.all.collectAsStateWithLifecycle(initialValue = emptyList())
+            val openTasks = if (settings.showTasksInPopups) allTasks.filter { !it.done } else emptyList()
             LessAddictionTheme(settings.themeMode) {
                 Column(
                     Modifier
@@ -82,7 +86,41 @@ class BlockActivity : ComponentActivity() {
                         color = La.colors.textSecondary,
                         textAlign = TextAlign.Center,
                     )
-                    Spacer(Modifier.height(36.dp))
+                    // Pengingat tugas: alihkan perhatian ke yang masih harus dikerjakan.
+                    if (openTasks.isNotEmpty()) {
+                        Spacer(Modifier.height(24.dp))
+                        LaCard {
+                            Text(
+                                stringResource(R.string.tasks_still, openTasks.size),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = La.colors.textPrimary,
+                            )
+                            openTasks.take(3).forEach { t ->
+                                Spacer(Modifier.height(8.dp))
+                                Text("○  " + t.text, style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 2)
+                            }
+                            val more = openTasks.size - 3
+                            if (more > 0) {
+                                Spacer(Modifier.height(8.dp))
+                                Text(stringResource(R.string.tasks_more, more), style = MaterialTheme.typography.bodyMedium, color = La.colors.textSecondary)
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        LaButton(
+                            stringResource(R.string.tasks_view),
+                            onClick = {
+                                startActivity(
+                                    Intent(this@BlockActivity, MainActivity::class.java)
+                                        .putExtra(MainActivity.EXTRA_OPEN, MainActivity.ROUTE_TASKS)
+                                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                                )
+                                finish()
+                            },
+                            primary = false,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                    Spacer(Modifier.height(if (openTasks.isNotEmpty()) 10.dp else 36.dp))
                     LaButton(stringResource(R.string.blocked_home), onClick = { goHome() }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.height(18.dp))
                     Text(

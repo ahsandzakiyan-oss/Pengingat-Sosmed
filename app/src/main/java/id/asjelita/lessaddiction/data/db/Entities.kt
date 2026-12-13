@@ -134,3 +134,13 @@ data class PauseEventEntity(
     val plannedEndAt: Long,
     val endedAt: Long? = null,
 )
+
+/** Pengingat tugas yang ditulis pengguna (versi database 4). */
+@Entity(tableName = "tasks", indices = [Index("done")])
+data class TaskEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val done: Boolean = false,
+    val createdAt: Long,
+    val doneAt: Long? = null,
+)

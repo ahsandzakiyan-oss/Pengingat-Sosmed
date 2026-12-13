@@ -1,4 +1,4 @@
-# LessAddiction 1.2
+# LessAddiction 1.3
 
 *Less distraction. More life.* Aplikasi Android untuk mengurangi distraksi HP
 (penerus **Pengingat Sosmed**). Bahasa Indonesia & English, mode gelap/terang.
@@ -16,6 +16,7 @@
 | Pengingat sosmed | Kartu di atas aplikasi (overlay) tiap 5/10/15/30 mnt atau sendiri; cadangan notifikasi |
 | Statistik | Hari ini / 7 hari / 30 hari, aplikasi terbanyak, waktu fokus, riwayat blokir |
 | Short blocker | YouTube Shorts & Instagram Reels dikenali dari ID elemen pemutar → tombol Kembali; TikTok ditutup. Reels dari chat tetap bisa dibuka |
+| Pengingat tugas | Tulis tugas; tampil di pop-up pengingat, layar blokir, Beranda, dan widget |
 | Widget | Batang 7 aplikasi terbanyak hari ini + ikon, ketuk untuk waktu per aplikasi; tanpa latar |
 | Cadangkan & pulihkan | JSON tervalidasi; cadangan lokal (5 terakhir) dan ekspor/impor file |
 

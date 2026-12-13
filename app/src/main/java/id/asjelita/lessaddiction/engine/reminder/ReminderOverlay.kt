@@ -1,6 +1,7 @@
 package id.asjelita.lessaddiction.engine.reminder
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Typeface
@@ -15,6 +16,7 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import id.asjelita.lessaddiction.MainActivity
 import id.asjelita.lessaddiction.R
 
 /**
@@ -44,7 +46,15 @@ class ReminderOverlay(private val ctx: Context) {
     }
 
     /** Menampilkan overlay. Mengembalikan false bila tidak boleh/tidak bisa (pemanggil lalu memakai notifikasi). */
-    fun show(pkg: String, title: String, subtitle: String, message: String, meta: String): Boolean {
+    fun show(
+        pkg: String,
+        title: String,
+        subtitle: String,
+        message: String,
+        meta: String,
+        tasks: List<String> = emptyList(),
+        openTasks: Int = 0,
+    ): Boolean {
         if (isShowing) return true // cegah overlay ganda
         if (wm == null || !permitted() || inCall()) return false
 
@@ -86,6 +96,26 @@ class ReminderOverlay(private val ctx: Context) {
         card.addView(text(message, 15f, "#E5E5E5").apply { setLineSpacing(dp(3).toFloat(), 1f) })
         card.addView(space(10))
         card.addView(text(meta, 13f, "#A3A3A3"))
+
+        // Pengingat tugas yang ditulis pengguna
+        if (tasks.isNotEmpty()) {
+            card.addView(space(16))
+            card.addView(View(ctx).apply {
+                setBackgroundColor(Color.parseColor("#2E2E2E"))
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(1))
+            })
+            card.addView(space(14))
+            card.addView(text(ctx.getString(R.string.tasks_still, openTasks), 15f, "#FFFFFF", bold = true))
+            tasks.forEach { t ->
+                card.addView(space(6))
+                card.addView(text("○  $t", 15f, "#E5E5E5").apply { maxLines = 2 })
+            }
+            val more = openTasks - tasks.size
+            if (more > 0) {
+                card.addView(space(6))
+                card.addView(text(ctx.getString(R.string.tasks_more, more), 13f, "#A3A3A3"))
+            }
+        }
         card.addView(space(22))
 
         val button = text(ctx.getString(R.string.overlay_got_it), 16f, "#0A0A0A", bold = true).apply {
@@ -100,6 +130,29 @@ class ReminderOverlay(private val ctx: Context) {
             setOnClickListener { dismiss() }
         }
         card.addView(button, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(52)))
+        if (tasks.isNotEmpty()) {
+            card.addView(space(10))
+            val view = text(ctx.getString(R.string.tasks_view), 15f, "#FFFFFF", bold = true).apply {
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    setColor(Color.TRANSPARENT)
+                    cornerRadius = dp(16).toFloat()
+                    setStroke(dp(1), Color.parseColor("#2E2E2E"))
+                }
+                isClickable = true
+                setOnClickListener {
+                    dismiss()
+                    runCatching {
+                        ctx.startActivity(
+                            Intent(ctx, MainActivity::class.java)
+                                .putExtra(MainActivity.EXTRA_OPEN, MainActivity.ROUTE_TASKS)
+                                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                        )
+                    }
+                }
+            }
+            card.addView(view, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(48)))
+        }
 
         val width = minOf(ctx.resources.displayMetrics.widthPixels - dp(48), dp(380))
         root.addView(card, FrameLayout.LayoutParams(width, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))

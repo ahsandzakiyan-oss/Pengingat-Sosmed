@@ -182,10 +182,15 @@ class ReminderService : Service() {
         notifTitle: String,
         notifText: String,
     ) {
+        // Tugas yang masih terbuka ikut ditampilkan, supaya teringat masih ada pekerjaan.
+        val c = (application as LessAddictionApp).container
+        val open = if (c.settings.current().showTasksInPopups) runCatching { c.tasks.open() }.getOrDefault(emptyList()) else emptyList()
         val shown = useOverlay && withContext(Dispatchers.Main) {
-            overlay.show(pkg, title, subtitle, message, meta)
+            overlay.show(pkg, title, subtitle, message, meta, open.take(3).map { it.text }, open.size)
         }
-        if (!shown) alert(nm, notifTitle, notifText)
+        if (!shown) {
+            alert(nm, notifTitle, if (open.isEmpty()) notifText else notifText + " " + getString(R.string.tasks_still, open.size) + " " + open.take(3).joinToString(" · ") { it.text })
+        }
     }
 
     private fun awarenessMessage(step: Int): String = getString(

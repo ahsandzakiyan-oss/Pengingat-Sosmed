@@ -48,6 +48,7 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
             apps = db.blockedApps().observeAll().first().map { BackupApp(it.packageName, it.label, it.enabled) },
             sites = db.websites().observeAll().first().map { BackupSite(it.domain, it.category, it.enabled) },
             allowlists = lists.map { l -> BackupAllowlist(l.list.name, l.apps.map { it.packageName }.toSet()) },
+            tasks = db.tasks().observeAll().first().map { BackupTask(it.text, it.done) },
             schedules = db.schedules().observeAll().first().map { d ->
                 BackupSchedule(
                     name = d.schedule.name,
@@ -77,6 +78,14 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
             db.blockedApps().upsert(
                 d.apps.filter { installed(it.packageName) }.map { BlockedAppEntity(it.packageName, it.label, it.enabled, now) },
             )
+            if (d.tasks.isNotEmpty()) {
+                db.tasks().clear()
+                d.tasks.forEachIndexed { i, t ->
+                    db.tasks().insert(
+                        id.asjelita.lessaddiction.data.db.TaskEntity(text = t.text, done = t.done, createdAt = now + i, doneAt = if (t.done) now else null),
+                    )
+                }
+            }
             d.sites.forEach { db.websites().insert(BlockedWebsiteEntity(domain = it.domain, category = it.category, enabled = it.enabled, addedAt = now)) }
             val listIds = HashMap<String, Long>()
             d.allowlists.forEach { l ->
@@ -114,6 +123,7 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
         c.settings.setBlockingActive(false)
         c.settings.setSiteBlocking(false)
         withContext(Dispatchers.Main) {
+            id.asjelita.lessaddiction.engine.widget.TasksWidgetProvider.refreshAll(ctx)
             DnsVpnService.sync(ctx, false)
             ReminderService.sync(ctx, st.reminderEnabled)
         }

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import id.asjelita.lessaddiction.AppContainer
+import id.asjelita.lessaddiction.data.db.TaskEntity
 import id.asjelita.lessaddiction.data.focus.FocusRepository
 import id.asjelita.lessaddiction.domain.blocking.BlockState
 import id.asjelita.lessaddiction.domain.model.AppSettings
@@ -37,6 +38,7 @@ data class HomeUiState(
     val blocklistCount: Int = 0,
     val block: BlockState = BlockState(),
     val focusTodayMs: Long = 0,
+    val openTasks: List<TaskEntity> = emptyList(),
 )
 
 private data class UsagePart(
@@ -69,8 +71,8 @@ class HomeViewModel(private val app: Application, private val c: AppContainer) :
         c.settings.settings,
         c.blocks.enabledPackages,
         c.blockingState.state(5_000),
-        c.focus.focusMsSince(dayStart),
-    ) { u, s, bl, block, sessions ->
+        combine(c.focus.focusMsSince(dayStart), c.tasks.all) { f, t -> f to t.filter { !it.done } },
+    ) { u, s, bl, block, (sessions, tasks) ->
         HomeUiState(
             loading = !u.loaded,
             hasUsageAccess = u.access,
@@ -83,6 +85,7 @@ class HomeViewModel(private val app: Application, private val c: AppContainer) :
             blocklistCount = bl.size,
             block = block,
             focusTodayMs = FocusRepository.totalMs(sessions, dayStart, block.now),
+            openTasks = tasks,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), HomeUiState())
 

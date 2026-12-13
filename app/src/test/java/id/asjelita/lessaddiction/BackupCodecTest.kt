@@ -6,6 +6,7 @@ import id.asjelita.lessaddiction.data.backup.BackupCodec
 import id.asjelita.lessaddiction.data.backup.BackupData
 import id.asjelita.lessaddiction.data.backup.BackupSchedule
 import id.asjelita.lessaddiction.data.backup.BackupSettings
+import id.asjelita.lessaddiction.data.backup.BackupTask
 import id.asjelita.lessaddiction.data.backup.BackupSite
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -22,6 +23,7 @@ class BackupCodecTest {
         apps = listOf(BackupApp("com.zhiliaoapp.musically", "TikTok", true)),
         sites = listOf(BackupSite("youtube.com", "Video", false)),
         allowlists = listOf(BackupAllowlist("Kerja", setOf("com.whatsapp"))),
+        tasks = listOf(BackupTask("Siapkan materi kuliah", false), BackupTask("Bayar listrik", true)),
         schedules = listOf(
             BackupSchedule("Praktik", 8 * 60, 16 * 60, true, setOf(1, 2, 3, 4, 5), emptySet(), setOf("youtube.com"), "Kerja"),
         ),

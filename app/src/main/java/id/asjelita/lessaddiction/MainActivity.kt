@@ -29,12 +29,22 @@ import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
+    /** Layar yang diminta dari luar (mis. tombol "Lihat tugas" di pop-up atau widget). */
+    private val openRoute = androidx.compose.runtime.mutableStateOf<String?>(null)
+
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        openRoute.value = intent.getStringExtra(EXTRA_OPEN)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ReminderService.createChannels(this)
         val repo = (application as LessAddictionApp).container.settings
 
+        openRoute.value = intent?.getStringExtra(EXTRA_OPEN)
         val settingsFlow = repo.settings.map<AppSettings, AppSettings?> { it }
 
         setContent {
@@ -55,7 +65,7 @@ class MainActivity : ComponentActivity() {
                 when {
                     loaded == null -> Box(Modifier.fillMaxSize().background(La.colors.background))
                     !settings.onboardingDone -> OnboardingScreen(onFinish = { scope.launch { repo.setOnboardingDone() } })
-                    else -> LessAddictionNavHost()
+                    else -> LessAddictionNavHost(openRoute = openRoute.value, onRouteOpened = { openRoute.value = null })
                 }
             }
         }
@@ -70,6 +80,12 @@ class MainActivity : ComponentActivity() {
             ReminderService.sync(this@MainActivity, s.reminderEnabled)
             if (s.siteBlockingEnabled) DnsVpnService.sync(this@MainActivity, true)
             UsageWidgetProvider.refreshAll(this@MainActivity)
+            id.asjelita.lessaddiction.engine.widget.TasksWidgetProvider.refreshAll(this@MainActivity)
         }
+    }
+
+    companion object {
+        const val EXTRA_OPEN = "open"
+        const val ROUTE_TASKS = "tasks"
     }
 }

@@ -28,6 +28,8 @@ data class BackupSchedule(
     val allowlistName: String?,
 )
 
+data class BackupTask(val text: String, val done: Boolean)
+
 data class BackupData(
     val createdAt: Long,
     val appVersion: String,
@@ -36,6 +38,7 @@ data class BackupData(
     val sites: List<BackupSite>,
     val allowlists: List<BackupAllowlist>,
     val schedules: List<BackupSchedule>,
+    val tasks: List<BackupTask> = emptyList(),
 )
 
 /**
@@ -76,6 +79,7 @@ object BackupCodec {
         put("allowlists", JSONArray(d.allowlists.map {
             JSONObject().put("name", it.name).put("apps", JSONArray(it.apps.sorted()))
         }))
+        put("tasks", JSONArray(d.tasks.map { JSONObject().put("text", it.text).put("done", it.done) }))
         put("schedules", JSONArray(d.schedules.map { s ->
             JSONObject().apply {
                 put("name", s.name)
@@ -141,7 +145,12 @@ object BackupCodec {
                 )
             }
         }
+        val tasks = objects(o.optJSONArray("tasks")).mapNotNull { t ->
+            val text = t.optString("text").trim().take(120)
+            if (text.isEmpty()) null else BackupTask(text, t.optBoolean("done", false))
+        }
         BackupData(
+            tasks = tasks,
             createdAt = o.optLong("createdAt", 0),
             appVersion = o.optString("appVersion", "").take(30),
             settings = settings,

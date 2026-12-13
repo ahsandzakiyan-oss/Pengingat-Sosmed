@@ -328,4 +328,26 @@
     <string name="shorts_disclosure_title">About Short blocker</string>
     <string name="shorts_disclosure_body">To recognise Shorts and Reels, LessAddiction checks the screen structure (the names of on-screen elements) in YouTube and Instagram, only while Short blocker is on.\n\n• It does not read or store text, messages, comments or videos.\n• It only presses Back when a Shorts or Reels player is open (for TikTok: goes to the home screen).\n• Nothing is sent anywhere.\n\nAccessibility must be on for this to work.</string>
     <string name="btn_turn_on">Turn on</string>
+    <string name="tasks_title">Reminders</string>
+    <string name="tasks_add_hint">Write a task…</string>
+    <string name="tasks_add">Add task</string>
+    <string name="tasks_empty_title">No tasks yet</string>
+    <string name="tasks_empty_desc">Write what you still need to do. Your list shows up on reminder pop-ups and the block screen, so you remember it while scrolling.</string>
+    <string name="tasks_open_count">To do (%1$d)</string>
+    <string name="tasks_done_section">Done (%1$d)</string>
+    <string name="tasks_clear_done">Clear done</string>
+    <string name="tasks_confirm_clear_title">Clear done tasks?</string>
+    <string name="tasks_confirm_clear_desc">Tasks marked done will be removed.</string>
+    <string name="tasks_delete_desc">This task will be removed.</string>
+    <string name="tasks_edit">Edit task</string>
+    <string name="tasks_show_in_popups">Show on pop-ups</string>
+    <string name="tasks_show_in_popups_desc">Show open tasks on reminder pop-ups and the block screen.</string>
+    <string name="tasks_still">Tasks still open: %1$d</string>
+    <string name="tasks_more">+%1$d more</string>
+    <string name="tasks_view">View tasks</string>
+    <string name="tasks_home_empty">No open tasks. Tap to write one.</string>
+    <string name="tasks_mark_done">Mark as done</string>
+    <string name="widget_tasks_name">Reminders</string>
+    <string name="widget_tasks_desc">Your open tasks. Tap a circle to tick one off.</string>
+    <string name="widget_tasks_all_done">All done.</string>
 </resources>

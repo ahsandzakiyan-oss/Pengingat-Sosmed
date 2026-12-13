@@ -18,6 +18,8 @@ data class AppSettings(
     val siteBlockingEnabled: Boolean = false,
     /** Short blocker: nama ShortPlatform yang dinyalakan (YOUTUBE, INSTAGRAM, TIKTOK). */
     val shortBlock: Set<String> = emptySet(),
+    /** Tampilkan tugas yang belum selesai di pop-up pengingat dan layar blokir. */
+    val showTasksInPopups: Boolean = true,
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */
