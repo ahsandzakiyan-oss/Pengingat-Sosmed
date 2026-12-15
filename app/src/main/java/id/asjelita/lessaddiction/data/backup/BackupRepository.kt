@@ -44,7 +44,13 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
                 socialApps = s.socialApps,
                 reminderOverlay = s.reminderOverlay,
                 shortBlock = s.shortBlock,
+                intentionEnabled = s.intentionEnabled,
+                intentionPauseSec = s.intentionPauseSec,
+                planReminderEnabled = s.planReminderEnabled,
+                planReminderMinute = s.planReminderMinute,
             ),
+            habits = db.discipline().habits().map { it.name },
+            selfMessages = db.discipline().messages().map { it.text },
             apps = db.blockedApps().observeAll().first().map { BackupApp(it.packageName, it.label, it.enabled) },
             sites = db.websites().observeAll().first().map { BackupSite(it.domain, it.category, it.enabled) },
             allowlists = lists.map { l -> BackupAllowlist(l.list.name, l.apps.map { it.packageName }.toSet()) },
@@ -86,6 +92,21 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
                     )
                 }
             }
+            // Rutinitas dan pesan digabung (bukan diganti), supaya riwayat centang yang ada tetap aman.
+            val dz = db.discipline()
+            val haveHabits = dz.habits().map { it.name.lowercase() }.toMutableSet()
+            var pos = dz.maxHabitPosition() + 1
+            d.habits.forEach { name ->
+                if (haveHabits.size < 12 && haveHabits.add(name.lowercase())) {
+                    dz.insertHabit(id.asjelita.lessaddiction.data.db.HabitEntity(name = name, position = pos++, createdAt = now))
+                }
+            }
+            val haveMsgs = dz.messages().map { it.text }.toMutableSet()
+            d.selfMessages.forEach { text ->
+                if (haveMsgs.size < 10 && haveMsgs.add(text)) {
+                    dz.insertMessage(id.asjelita.lessaddiction.data.db.SelfMessageEntity(text = text, createdAt = now))
+                }
+            }
             d.sites.forEach { db.websites().insert(BlockedWebsiteEntity(domain = it.domain, category = it.category, enabled = it.enabled, addedAt = now)) }
             val listIds = HashMap<String, Long>()
             d.allowlists.forEach { l ->
@@ -119,11 +140,17 @@ class BackupRepository(private val ctx: Context, private val c: AppContainer) {
         c.settings.setSocialApps(st.socialApps)
         c.settings.setShortBlock(st.shortBlock)
         c.settings.setReminderEnabled(st.reminderEnabled)
+        c.settings.setIntentionEnabled(st.intentionEnabled)
+        c.settings.setIntentionPause(st.intentionPauseSec)
+        c.settings.setPlanReminderMinute(st.planReminderMinute)
+        c.settings.setPlanReminder(st.planReminderEnabled)
         // Demi keamanan, blokir manual dan blokir situs selalu dimulai dalam keadaan mati.
         c.settings.setBlockingActive(false)
         c.settings.setSiteBlocking(false)
         withContext(Dispatchers.Main) {
             id.asjelita.lessaddiction.engine.widget.TasksWidgetProvider.refreshAll(ctx)
+            id.asjelita.lessaddiction.engine.widget.RoutineWidgetProvider.refreshAll(ctx)
+            id.asjelita.lessaddiction.engine.discipline.PlanReminderReceiver.schedule(ctx, st.planReminderEnabled, st.planReminderMinute)
             DnsVpnService.sync(ctx, false)
             ReminderService.sync(ctx, st.reminderEnabled)
         }

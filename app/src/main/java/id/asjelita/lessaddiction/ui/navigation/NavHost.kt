@@ -33,6 +33,7 @@ import id.asjelita.lessaddiction.ui.screens.tasks.TasksScreen
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistEditorScreen
 import id.asjelita.lessaddiction.ui.screens.allowlist.AllowlistsScreen
 import id.asjelita.lessaddiction.ui.screens.backup.BackupScreen
+import id.asjelita.lessaddiction.ui.screens.discipline.DisciplineScreen
 import id.asjelita.lessaddiction.ui.screens.block.BlockScreen
 import id.asjelita.lessaddiction.ui.screens.home.HomeScreen
 import id.asjelita.lessaddiction.ui.screens.insights.InsightsScreen
@@ -47,6 +48,7 @@ import id.asjelita.lessaddiction.ui.theme.La
 
 enum class Dest(val route: String, @StringRes val label: Int, @DrawableRes val icon: Int) {
     HOME("home", R.string.nav_home, R.drawable.ic_home),
+    DISCIPLINE(MainActivity.ROUTE_DISCIPLINE, R.string.nav_discipline, R.drawable.ic_discipline),
     BLOCK("block", R.string.nav_block, R.drawable.ic_block),
     SCHEDULE("schedule", R.string.nav_schedule, R.drawable.ic_schedule),
     INSIGHTS("insights", R.string.nav_insights, R.drawable.ic_insights),
@@ -58,12 +60,6 @@ const val PICK_APPS = "pick_apps"
 @Composable
 fun LessAddictionNavHost(openRoute: String? = null, onRouteOpened: () -> Unit = {}) {
     val nav = rememberNavController()
-    androidx.compose.runtime.LaunchedEffect(openRoute) {
-        if (openRoute != null) {
-            runCatching { nav.navigate(openRoute) { launchSingleTop = true } }
-            onRouteOpened()
-        }
-    }
     val backStack by nav.currentBackStackEntryAsState()
     val current = backStack?.destination
 
@@ -72,6 +68,14 @@ fun LessAddictionNavHost(openRoute: String? = null, onRouteOpened: () -> Unit = 
             popUpTo(nav.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
             restoreState = true
+        }
+    }
+
+    androidx.compose.runtime.LaunchedEffect(openRoute) {
+        if (openRoute != null) {
+            val tab = Dest.entries.firstOrNull { it.route == openRoute }
+            runCatching { if (tab != null) go(tab) else nav.navigate(openRoute) { launchSingleTop = true } }
+            onRouteOpened()
         }
     }
 
@@ -115,6 +119,7 @@ fun LessAddictionNavHost(openRoute: String? = null, onRouteOpened: () -> Unit = 
             composable(Dest.HOME.route) {
                 HomeScreen(onOpen = ::go, onQuick = { nav.navigate("quick/$it") }, onTasks = { nav.navigate(MainActivity.ROUTE_TASKS) })
             }
+            composable(Dest.DISCIPLINE.route) { DisciplineScreen() }
             composable(Dest.BLOCK.route) {
                 BlockScreen(onAddApps = { nav.navigate(PICK_APPS) }, onAllowlists = { nav.navigate("allowlists") })
             }

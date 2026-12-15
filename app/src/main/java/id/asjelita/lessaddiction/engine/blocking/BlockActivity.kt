@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -59,6 +60,8 @@ class BlockActivity : ComponentActivity() {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
             val allTasks by container.tasks.all.collectAsStateWithLifecycle(initialValue = emptyList())
             val openTasks = if (settings.showTasksInPopups) allTasks.filter { !it.done } else emptyList()
+            var selfMessage by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<String?>(null) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { selfMessage = container.discipline.pickMessage() }
             LessAddictionTheme(settings.themeMode) {
                 Column(
                     Modifier
@@ -86,6 +89,15 @@ class BlockActivity : ComponentActivity() {
                         color = La.colors.textSecondary,
                         textAlign = TextAlign.Center,
                     )
+                    // Pesan yang ditulis pengguna untuk dirinya sendiri.
+                    selfMessage?.let { msg ->
+                        Spacer(Modifier.height(22.dp))
+                        LaCard {
+                            Text(stringResource(R.string.self_msg_from_you), style = MaterialTheme.typography.labelMedium, color = La.colors.textSecondary)
+                            Spacer(Modifier.height(8.dp))
+                            Text("“$msg”", style = MaterialTheme.typography.titleMedium, color = La.colors.textPrimary)
+                        }
+                    }
                     // Pengingat tugas: alihkan perhatian ke yang masih harus dikerjakan.
                     if (openTasks.isNotEmpty()) {
                         Spacer(Modifier.height(24.dp))

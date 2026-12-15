@@ -54,6 +54,7 @@ class ReminderOverlay(private val ctx: Context) {
         meta: String,
         tasks: List<String> = emptyList(),
         openTasks: Int = 0,
+        selfMessage: String? = null,
     ): Boolean {
         if (isShowing) return true // cegah overlay ganda
         if (wm == null || !permitted() || inCall()) return false
@@ -96,6 +97,14 @@ class ReminderOverlay(private val ctx: Context) {
         card.addView(text(message, 15f, "#E5E5E5").apply { setLineSpacing(dp(3).toFloat(), 1f) })
         card.addView(space(10))
         card.addView(text(meta, 13f, "#A3A3A3"))
+
+        // Pesan yang ditulis pengguna untuk dirinya sendiri
+        if (selfMessage != null) {
+            card.addView(space(16))
+            card.addView(text(ctx.getString(R.string.self_msg_from_you), 13f, "#A3A3A3", bold = true))
+            card.addView(space(6))
+            card.addView(text("“$selfMessage”", 17f, "#FFFFFF", bold = true).apply { setLineSpacing(dp(2).toFloat(), 1f) })
+        }
 
         // Pengingat tugas yang ditulis pengguna
         if (tasks.isNotEmpty()) {

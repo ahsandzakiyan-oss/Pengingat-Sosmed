@@ -20,6 +20,7 @@ class BootReceiver : BroadcastReceiver() {
                 val s = app.container.settings.current()
                 ReminderService.sync(context, s.reminderEnabled)
                 DnsVpnService.sync(context, s.siteBlockingEnabled)
+                id.asjelita.lessaddiction.engine.discipline.PlanReminderReceiver.schedule(context, s.planReminderEnabled, s.planReminderMinute)
             } finally {
                 pending.finish()
             }

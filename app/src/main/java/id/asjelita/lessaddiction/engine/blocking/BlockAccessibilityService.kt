@@ -13,6 +13,9 @@ import android.widget.Toast
 import id.asjelita.lessaddiction.R
 import id.asjelita.lessaddiction.domain.blocking.BlockPolicy
 import id.asjelita.lessaddiction.domain.shorts.ShortPlatform
+import id.asjelita.lessaddiction.domain.discipline.IntentionGate
+import id.asjelita.lessaddiction.engine.discipline.IntentionActivity
+import id.asjelita.lessaddiction.engine.discipline.IntentionPasses
 import id.asjelita.lessaddiction.engine.widget.UsageWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -49,6 +52,10 @@ class BlockAccessibilityService : AccessibilityService() {
     private var lastShortAction = 0L
     private var lastShortToast = 0L
     @Volatile private var lastPkg: String? = null
+    @Volatile private var intentionOn = false
+    @Volatile private var intentionTargets: Set<String> = emptySet()
+    @Volatile private var lastIntentPkg: String? = null
+    @Volatile private var lastIntentAt = 0L
     @Volatile private var lastAt = 0L
     private lateinit var notifier: SessionNotifier
     private val power by lazy { getSystemService(POWER_SERVICE) as android.os.PowerManager }
@@ -63,7 +70,11 @@ class BlockAccessibilityService : AccessibilityService() {
             c.blockingState.inputs.collect { inputs = it }
         }
         scope.launch {
-            c.settings.settings.collect { shortPlatforms = ShortPlatform.parse(it.shortBlock) }
+            c.settings.settings.collect {
+                shortPlatforms = ShortPlatform.parse(it.shortBlock)
+                intentionOn = it.intentionEnabled
+                intentionTargets = it.socialApps
+            }
         }
         // Pemeriksaan berkala: sesi selesai, notifikasi hitung mundur, dan aplikasi yang sedang terbuka.
         scope.launch {
@@ -104,8 +115,13 @@ class BlockAccessibilityService : AccessibilityService() {
 
         val fg = foreground ?: return
         if (fg in essentials || fg == packageName) return
-        val source = state.sourceFor(fg, launchable) ?: return
-        block(fg, source.name)
+        val source = state.sourceFor(fg, launchable)
+        if (source != null) {
+            block(fg, source.name)
+            return
+        }
+        // Waktu yang dipilih di "Tanya niat" habis saat aplikasi masih dipakai.
+        askIntention(fg, continuing = true)
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -116,6 +132,7 @@ class BlockAccessibilityService : AccessibilityService() {
 
         if (type == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             if (isOverlayPackage(pkg)) return
+            val previous = foreground
             foreground = pkg
             if (pkg in essentials || pkg == packageName) return
             val source = BlockPolicy.evaluate(inputs, System.currentTimeMillis()).sourceFor(pkg, launchable)
@@ -123,6 +140,7 @@ class BlockAccessibilityService : AccessibilityService() {
                 block(pkg, source.name)
                 return
             }
+            if (askIntention(pkg, continuing = previous == pkg)) return
         }
         checkShorts(pkg)
     }
@@ -158,6 +176,24 @@ class BlockAccessibilityService : AccessibilityService() {
         }
         val c = (application as LessAddictionApp).container
         scope.launch { runCatching { c.blocks.logBlock(pkg, "SHORTS") } }
+    }
+
+    /**
+     * Tanya niat: sebelum aplikasi sosmed terbuka, tampilkan jeda napas dan pertanyaan "mau ngapain?".
+     * Hanya untuk aplikasi sosmed yang dipilih di Pengaturan, dan hanya bila fitur ini dinyalakan.
+     */
+    private fun askIntention(pkg: String, continuing: Boolean): Boolean {
+        val now = System.currentTimeMillis()
+        val prompt = IntentionGate.decide(pkg, intentionOn, intentionTargets, IntentionPasses.get(pkg), now, continuing) ?: return false
+        val t = SystemClock.elapsedRealtime()
+        if (pkg == lastIntentPkg && t - lastIntentAt < 2_000) return true
+        lastIntentPkg = pkg
+        lastIntentAt = t
+        foreground = null
+        // Pindahkan aplikasi ke belakang (video berhenti), lalu tampilkan pertanyaan.
+        performGlobalAction(GLOBAL_ACTION_HOME)
+        IntentionActivity.show(this, pkg, prompt)
+        return true
     }
 
     private fun block(pkg: String, source: String) {

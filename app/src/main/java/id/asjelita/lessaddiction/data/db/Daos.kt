@@ -269,3 +269,114 @@ interface TaskDao {
     @Query("DELETE FROM tasks")
     suspend fun clear()
 }
+
+@Dao
+interface DisciplineDao {
+    // ---------- Rutinitas ----------
+    @Query("SELECT * FROM habits ORDER BY position, id")
+    fun observeHabits(): Flow<List<HabitEntity>>
+
+    @Query("SELECT * FROM habits ORDER BY position, id")
+    suspend fun habits(): List<HabitEntity>
+
+    @Query("SELECT * FROM habit_checks WHERE day >= :from")
+    fun observeChecks(from: Long): Flow<List<HabitCheckEntity>>
+
+    @Query("SELECT habitId FROM habit_checks WHERE day = :day")
+    suspend fun checkedOn(day: Long): List<Long>
+
+    @Query("SELECT COALESCE(MAX(position), -1) FROM habits")
+    suspend fun maxHabitPosition(): Int
+
+    @Query("SELECT COUNT(*) FROM habits")
+    suspend fun habitCount(): Int
+
+    @Insert
+    suspend fun insertHabit(h: HabitEntity): Long
+
+    @Query("UPDATE habits SET name = :name WHERE id = :id")
+    suspend fun renameHabit(id: Long, name: String)
+
+    @Query("DELETE FROM habits WHERE id = :id")
+    suspend fun deleteHabit(id: Long)
+
+    @Query("DELETE FROM habits")
+    suspend fun clearHabits()
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertCheck(c: HabitCheckEntity): Long
+
+    @Query("DELETE FROM habit_checks WHERE habitId = :habitId AND day = :day")
+    suspend fun deleteCheck(habitId: Long, day: Long): Int
+
+    // ---------- Rencana ----------
+    @Query("SELECT * FROM plan_items WHERE day >= :from AND day <= :to ORDER BY day, position, id")
+    fun observePlans(from: Long, to: Long): Flow<List<PlanItemEntity>>
+
+    @Query("SELECT * FROM plan_items WHERE day = :day ORDER BY position, id")
+    suspend fun plansFor(day: Long): List<PlanItemEntity>
+
+    @Insert
+    suspend fun insertPlan(p: PlanItemEntity): Long
+
+    @Query("UPDATE plan_items SET text = :text WHERE id = :id")
+    suspend fun setPlanText(id: Long, text: String)
+
+    @Query("UPDATE plan_items SET done = :done WHERE id = :id")
+    suspend fun setPlanDone(id: Long, done: Boolean)
+
+    @Query("DELETE FROM plan_items WHERE id = :id")
+    suspend fun deletePlan(id: Long)
+
+    // ---------- Refleksi ----------
+    @Query("SELECT * FROM reflections WHERE day >= :from ORDER BY day DESC")
+    fun observeReflections(from: Long): Flow<List<ReflectionEntity>>
+
+    @Upsert
+    suspend fun upsertReflection(r: ReflectionEntity)
+
+    // ---------- Jurnal dorongan ----------
+    @Query("SELECT * FROM urge_logs WHERE time >= :since ORDER BY time DESC")
+    fun observeUrges(since: Long): Flow<List<UrgeLogEntity>>
+
+    @Insert
+    suspend fun insertUrge(u: UrgeLogEntity): Long
+
+    @Query("DELETE FROM urge_logs WHERE id = :id")
+    suspend fun deleteUrge(id: Long)
+
+    @Query("DELETE FROM urge_logs WHERE time < :before")
+    suspend fun deleteUrgesBefore(before: Long)
+
+    // ---------- Pesan untuk diri sendiri ----------
+    @Query("SELECT * FROM self_messages ORDER BY createdAt, id")
+    fun observeMessages(): Flow<List<SelfMessageEntity>>
+
+    @Query("SELECT * FROM self_messages ORDER BY createdAt, id")
+    suspend fun messages(): List<SelfMessageEntity>
+
+    @Query("SELECT COUNT(*) FROM self_messages")
+    suspend fun messageCount(): Int
+
+    @Insert
+    suspend fun insertMessage(m: SelfMessageEntity): Long
+
+    @Query("UPDATE self_messages SET text = :text WHERE id = :id")
+    suspend fun setMessageText(id: Long, text: String)
+
+    @Query("DELETE FROM self_messages WHERE id = :id")
+    suspend fun deleteMessage(id: Long)
+
+    @Query("DELETE FROM self_messages")
+    suspend fun clearMessages()
+
+    // ---------- Tanya niat ----------
+    @Query("SELECT * FROM intention_events WHERE time >= :since ORDER BY time DESC")
+    fun observeIntentions(since: Long): Flow<List<IntentionEventEntity>>
+
+    @Insert
+    suspend fun insertIntention(e: IntentionEventEntity): Long
+
+    @Query("DELETE FROM intention_events WHERE time < :before")
+    suspend fun deleteIntentionsBefore(before: Long)
+}

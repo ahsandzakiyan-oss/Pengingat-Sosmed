@@ -42,6 +42,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         ReminderService.createChannels(this)
+        id.asjelita.lessaddiction.engine.discipline.PlanReminderReceiver.createChannel(this)
         val repo = (application as LessAddictionApp).container.settings
 
         openRoute.value = intent?.getStringExtra(EXTRA_OPEN)
@@ -81,11 +82,14 @@ class MainActivity : ComponentActivity() {
             if (s.siteBlockingEnabled) DnsVpnService.sync(this@MainActivity, true)
             UsageWidgetProvider.refreshAll(this@MainActivity)
             id.asjelita.lessaddiction.engine.widget.TasksWidgetProvider.refreshAll(this@MainActivity)
+            id.asjelita.lessaddiction.engine.widget.RoutineWidgetProvider.refreshAll(this@MainActivity)
+            id.asjelita.lessaddiction.engine.discipline.PlanReminderReceiver.schedule(this@MainActivity, s.planReminderEnabled, s.planReminderMinute)
         }
     }
 
     companion object {
         const val EXTRA_OPEN = "open"
         const val ROUTE_TASKS = "tasks"
+        const val ROUTE_DISCIPLINE = "discipline"
     }
 }

@@ -12,6 +12,10 @@ data class BackupSettings(
     val socialApps: Set<String>,
     val reminderOverlay: Boolean,
     val shortBlock: Set<String> = emptySet(),
+    val intentionEnabled: Boolean = false,
+    val intentionPauseSec: Int = 10,
+    val planReminderEnabled: Boolean = false,
+    val planReminderMinute: Int = 21 * 60,
 )
 
 data class BackupApp(val packageName: String, val label: String, val enabled: Boolean)
@@ -39,6 +43,10 @@ data class BackupData(
     val allowlists: List<BackupAllowlist>,
     val schedules: List<BackupSchedule>,
     val tasks: List<BackupTask> = emptyList(),
+    /** Nama kebiasaan di Rutinitas harian (tanpa riwayat centang). */
+    val habits: List<String> = emptyList(),
+    /** Pesan untuk diri sendiri. */
+    val selfMessages: List<String> = emptyList(),
 )
 
 /**
@@ -69,6 +77,10 @@ object BackupCodec {
             put("socialApps", JSONArray(d.settings.socialApps.sorted()))
             put("reminderOverlay", d.settings.reminderOverlay)
             put("shortBlock", JSONArray(d.settings.shortBlock.sorted()))
+            put("intentionEnabled", d.settings.intentionEnabled)
+            put("intentionPauseSec", d.settings.intentionPauseSec)
+            put("planReminderEnabled", d.settings.planReminderEnabled)
+            put("planReminderMinute", d.settings.planReminderMinute)
         })
         put("blockedApps", JSONArray(d.apps.map {
             JSONObject().put("packageName", it.packageName).put("label", it.label).put("enabled", it.enabled)
@@ -80,6 +92,8 @@ object BackupCodec {
             JSONObject().put("name", it.name).put("apps", JSONArray(it.apps.sorted()))
         }))
         put("tasks", JSONArray(d.tasks.map { JSONObject().put("text", it.text).put("done", it.done) }))
+        put("habits", JSONArray(d.habits))
+        put("selfMessages", JSONArray(d.selfMessages))
         put("schedules", JSONArray(d.schedules.map { s ->
             JSONObject().apply {
                 put("name", s.name)
@@ -111,6 +125,10 @@ object BackupCodec {
             socialApps = packages(st.optJSONArray("socialApps")),
             reminderOverlay = st.optBoolean("reminderOverlay", true),
             shortBlock = strings(st.optJSONArray("shortBlock")).filter { it in SHORT_NAMES }.toSet(),
+            intentionEnabled = st.optBoolean("intentionEnabled", false),
+            intentionPauseSec = st.optInt("intentionPauseSec", 10).coerceIn(3, 60),
+            planReminderEnabled = st.optBoolean("planReminderEnabled", false),
+            planReminderMinute = st.optInt("planReminderMinute", 21 * 60).coerceIn(0, 1439),
         )
         val apps = objects(o.optJSONArray("blockedApps")).mapNotNull { a ->
             val pkg = a.optString("packageName")
@@ -149,8 +167,12 @@ object BackupCodec {
             val text = t.optString("text").trim().take(120)
             if (text.isEmpty()) null else BackupTask(text, t.optBoolean("done", false))
         }
+        val habits = strings(o.optJSONArray("habits")).map { it.trim().take(60) }.filter { it.isNotEmpty() }.distinct().take(12)
+        val messages = strings(o.optJSONArray("selfMessages")).map { it.trim().take(140) }.filter { it.isNotEmpty() }.distinct().take(10)
         BackupData(
             tasks = tasks,
+            habits = habits,
+            selfMessages = messages,
             createdAt = o.optLong("createdAt", 0),
             appVersion = o.optString("appVersion", "").take(30),
             settings = settings,

@@ -6,7 +6,7 @@
     <string name="nav_block">Blokir</string>
     <string name="nav_schedule">Jadwal</string>
     <string name="nav_insights">Statistik</string>
-    <string name="nav_settings">Pengaturan</string>
+    <string name="nav_settings">Setelan</string>
     <string name="greeting_morning">Selamat pagi</string>
     <string name="greeting_afternoon">Selamat siang</string>
     <string name="greeting_evening">Selamat sore</string>
@@ -36,7 +36,7 @@
     <string name="btn_app_info">Buka info aplikasi</string>
     <string name="reminder_title">Pengingat sosmed</string>
     <string name="reminder_on">Aktif · tiap %1$s pemakaian nonstop</string>
-    <string name="reminder_off">Mati · aktifkan di Pengaturan</string>
+    <string name="reminder_off">Mati · aktifkan di Setelan</string>
     <string name="block_title">Blokir</string>
     <string name="block_subtitle">Pilih yang ingin dijauhkan</string>
     <string name="tab_apps">Aplikasi</string>
@@ -62,7 +62,7 @@
     <string name="insights_top_apps">Aplikasi terbanyak hari ini</string>
     <string name="insights_no_data">Belum ada pemakaian tercatat hari ini.</string>
     <string name="insights_source_note">Waktu di sini adalah pemakaian asli yang dilaporkan Android. Waktu fokus dan blokir akan dicatat LessAddiction dan ditampilkan terpisah.</string>
-    <string name="settings_title">Pengaturan</string>
+    <string name="settings_title">Setelan</string>
     <string name="section_appearance">Tampilan</string>
     <string name="theme">Tema</string>
     <string name="theme_dark">Gelap</string>
@@ -113,7 +113,7 @@
     <string name="ob_privacy_title">Privasi sejak awal</string>
     <string name="ob_privacy_desc">Semua data tetap di HP ini. Tanpa akun, iklan, atau analitik. Tidak ada data pemakaian atau penjelajahan yang dikirim ke mana pun.</string>
     <string name="ob_perm_title">Penjelasan izin</string>
-    <string name="ob_perm_desc">LessAddiction hanya meminta izin saat fiturnya dibutuhkan, dan selalu menjelaskan alasannya dulu. Semua bisa diubah kapan saja di Pengaturan.</string>
+    <string name="ob_perm_desc">LessAddiction hanya meminta izin saat fiturnya dibutuhkan, dan selalu menjelaskan alasannya dulu. Semua bisa diubah kapan saja di Setelan.</string>
     <string name="ob_a11y_later">Diatur nanti dari tab Blokir.</string>
     <string name="btn_next">Lanjut</string>
     <string name="btn_start">Mulai</string>
@@ -138,9 +138,15 @@
     <string name="btn_cancel">Batal</string>
     <string name="btn_turn_off">Matikan</string>
     <string name="a11y_disclosure_title">Tentang izin Aksesibilitas</string>
-    <string name="a11y_disclosure_body">LessAddiction memakai layanan Aksesibilitas untuk mengetahui aplikasi apa yang baru dibuka, supaya bisa menampilkan layar blokir. Bila Short blocker dinyalakan, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels.\n\n• Tidak menyimpan atau mengirim apa pun yang terlihat, dan tidak membaca pesan atau kata sandi.\n• Hanya menekan Beranda atau Kembali untuk keluar dari konten yang diblokir; tidak pernah mengetik atau mengetuk untuk Anda.\n• Tidak ada data yang dikirim ke mana pun.\n\nDi layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kalau abu-abu: Info aplikasi → ⋮ → Izinkan setelan terbatas.</string>
+    <string name="a11y_disclosure_body">LessAddiction memakai layanan Aksesibilitas untuk mengetahui aplikasi apa yang baru dibuka, supaya bisa menampilkan layar blokir, atau layar Tanya niat bila dinyalakan. Bila Short blocker dinyalakan, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels.
+
+• Tidak menyimpan atau mengirim apa pun yang terlihat, dan tidak membaca pesan atau kata sandi.
+• Hanya menekan Beranda atau Kembali untuk keluar dari konten yang diblokir; tidak pernah mengetik atau mengetuk untuk Anda.
+• Tidak ada data yang dikirim ke mana pun.
+
+Di layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kalau abu-abu: Info aplikasi → ⋮ → Izinkan setelan terbatas.</string>
     <string name="btn_agree_open">Setuju &amp; buka pengaturan</string>
-    <string name="a11y_description">Mendeteksi aplikasi yang dibuka agar LessAddiction bisa menampilkan layar blokir untuk aplikasi yang Anda pilih. Saat Short blocker menyala, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels. Isi layar tidak pernah disimpan atau dikirim, dan tidak pernah mengetik untuk Anda.</string>
+    <string name="a11y_description">Mendeteksi aplikasi yang dibuka agar LessAddiction bisa menampilkan layar blokir, atau layar Tanya niat, untuk aplikasi yang Anda pilih. Saat Short blocker menyala, susunan layar YouTube dan Instagram juga diperiksa untuk mengenali Shorts dan Reels. Isi layar tidak pernah disimpan atau dikirim, dan tidak pernah mengetik untuk Anda.</string>
     <string name="perm_accessibility_desc">Mendeteksi aplikasi yang dibuka (dan Shorts/Reels bila Short blocker menyala). Tidak ada yang disimpan atau dikirim.</string>
     <string name="picker_title">Tambah aplikasi</string>
     <string name="picker_search">Cari aplikasi</string>
@@ -309,7 +315,7 @@
     <string name="backup_exported">Berhasil diekspor.</string>
     <string name="backup_failed">Terjadi kesalahan. Tidak ada yang diubah.</string>
     <string name="backup_invalid">File ini bukan cadangan LessAddiction yang valid.</string>
-    <string name="backup_restored">Berhasil dipulihkan. Periksa izin di Pengaturan: izin Android tidak ikut dicadangkan dan mungkin perlu diberikan lagi.</string>
+    <string name="backup_restored">Berhasil dipulihkan. Periksa izin di Setelan: izin Android tidak ikut dicadangkan dan mungkin perlu diberikan lagi.</string>
     <string name="backup_confirm_title">Ganti pengaturan sekarang?</string>
     <string name="backup_confirm_desc">Cadangan dari %1$s ini berisi %2$d aplikasi diblokir, %3$d situs, %4$d daftar diizinkan, dan %5$d jadwal. Daftar blokir, situs, daftar diizinkan, jadwal, dan pengaturan saat ini akan diganti. Aplikasi yang tidak terpasang di HP ini dilewati.</string>
     <string name="backup_locked">Tidak tersedia selama Mode Ketat aktif.</string>
@@ -350,4 +356,103 @@
     <string name="widget_tasks_name">Pengingat tugas</string>
     <string name="widget_tasks_desc">Tugas yang belum selesai. Ketuk lingkaran untuk menandai selesai.</string>
     <string name="widget_tasks_all_done">Semua tugas selesai.</string>
+
+    <!-- Tab Disiplin -->
+    <string name="btn_add">Tambah</string>
+    <string name="nav_discipline">Disiplin</string>
+    <string name="discipline_title">Disiplin</string>
+    <string name="discipline_subtitle">Langkah kecil, setiap hari. Semua tersimpan di HP ini saja.</string>
+    <string name="plan_today_title">Rencana hari ini</string>
+    <string name="plan_today_empty">Belum ada rencana. Tulis 1–3 hal penting untuk hari ini.</string>
+    <string name="plan_add_hint">Tambah rencana…</string>
+    <string name="plan_tomorrow_title">Rencana besok</string>
+    <string name="plan_tomorrow_empty">Tulis sampai 3 hal untuk besok. Rencana ini muncul besok pagi, dan setiap kali Anda akan membuka sosmed.</string>
+    <string name="plan_edit">Ubah rencana</string>
+    <string name="plan_reminder">Pengingat malam</string>
+    <string name="plan_reminder_desc">Notifikasi untuk refleksi hari ini dan menulis rencana besok.</string>
+    <string name="plan_notif_title">Waktunya refleksi malam</string>
+    <string name="plan_notif_text">Bagaimana hari ini? Tulis juga 3 rencana untuk besok.</string>
+    <string name="ch_discipline">Disiplin</string>
+    <string name="routine_title">Rutinitas harian</string>
+    <string name="routine_progress">%1$d dari %2$d selesai</string>
+    <string name="routine_all_done">Semua selesai hari ini.</string>
+    <string name="routine_empty">Tulis kebiasaan baik yang ingin dibangun, mis. Bangun jam 5, Belajar 1 jam, Tidur jam 10.</string>
+    <string name="routine_add_hint">Tambah kebiasaan…</string>
+    <string name="routine_widget_tip">Tip: pasang widget Rutinitas di layar utama untuk mencentang langsung.</string>
+    <string name="routine_edit">Ubah kebiasaan</string>
+    <string name="routine_delete_desc">Kebiasaan ini beserta riwayatnya akan dihapus.</string>
+    <string name="routine_streak">Berturut-turut: %1$d hari</string>
+    <string name="routine_mark_done">Tandai selesai</string>
+    <string name="routine_mark_undone">Tandai belum</string>
+    <string name="routine_widget_empty">Belum ada kebiasaan. Ketuk untuk menambah.</string>
+    <string name="widget_routine_name">Rutinitas</string>
+    <string name="widget_routine_desc">Kebiasaan hari ini. Ketuk lingkaran untuk mencentang.</string>
+    <string name="reflect_title">Refleksi malam</string>
+    <string name="reflect_question">Bagaimana hari ini?</string>
+    <string name="reflect_good">Berhasil</string>
+    <string name="reflect_partly">Sebagian</string>
+    <string name="reflect_not_yet">Belum</string>
+    <string name="reflect_note_hint">Kenapa? Apa yang mau dilakukan beda besok? (opsional)</string>
+    <string name="reflect_save">Simpan refleksi</string>
+    <string name="reflect_saved">Tersimpan</string>
+    <string name="intent_section">Tanya niat</string>
+    <string name="intent_enable">Tanya niat sebelum buka sosmed</string>
+    <string name="intent_enable_desc">Saat membuka aplikasi sosmed, muncul jeda napas singkat lalu pertanyaan “mau ngapain?”. Berlaku untuk aplikasi sosmed yang dipilih di Setelan.</string>
+    <string name="intent_needs_a11y">Perlu layanan Aksesibilitas.</string>
+    <string name="intent_pause_label">Lama jeda</string>
+    <string name="seconds_short">%1$d dtk</string>
+    <string name="last_7_days">7 HARI TERAKHIR</string>
+    <string name="intent_stat_asked">Ditanya</string>
+    <string name="intent_stat_skipped">Tidak jadi</string>
+    <string name="intent_stat_bored">Karena bosan</string>
+    <string name="intent_breathe_title">Tarik napas dulu</string>
+    <string name="intent_breathe_desc">Sebelum membuka %1$s</string>
+    <string name="intent_cancel">Tidak jadi</string>
+    <string name="intent_ask_title">Mau ngapain buka %1$s?</string>
+    <string name="intent_ask_desc">Jawab jujur. Tidak ada yang melihat selain Anda.</string>
+    <string name="intent_reason_search">Cari sesuatu</string>
+    <string name="intent_reason_message">Balas pesan</string>
+    <string name="intent_reason_break">Istirahat sebentar</string>
+    <string name="intent_reason_bored">Cuma bosan / iseng</string>
+    <string name="intent_reason_extra">Tambahan waktu</string>
+    <string name="intent_feel_title">Apa yang sedang dirasakan?</string>
+    <string name="intent_feel_desc">Dicatat di jurnal dorongan, hanya di HP ini.</string>
+    <string name="intent_alt_title">Dorongan seperti ini biasanya reda dalam beberapa menit.</string>
+    <string name="intent_alt_desc">Bagaimana kalau coba salah satu ini dulu?</string>
+    <string name="intent_alt_water">Minum segelas air</string>
+    <string name="intent_alt_stretch">Berdiri dan regangkan badan</string>
+    <string name="intent_alt_outside">Keluar kamar 5 menit</string>
+    <string name="intent_not_now">Tidak jadi, kembali</string>
+    <string name="intent_open_anyway">Tetap buka</string>
+    <string name="intent_duration_title">Berapa lama?</string>
+    <string name="intent_duration_desc">Setelah waktunya habis, Anda akan ditanya lagi.</string>
+    <string name="intent_open_for">Buka %1$s · %2$s</string>
+    <string name="intent_timeup_title">Waktu %1$s sudah habis</string>
+    <string name="intent_timeup_goal">Tujuan Anda tadi: %1$s</string>
+    <string name="intent_done_leave">Selesai, keluar</string>
+    <string name="intent_extend">Tambah 5 menit</string>
+    <string name="intent_extend_wait">Tambah 5 menit (%1$d)</string>
+    <string name="feeling_bored">Bosan</string>
+    <string name="feeling_tired">Capek</string>
+    <string name="feeling_stressed">Stres / cemas</string>
+    <string name="feeling_lonely">Kesepian</string>
+    <string name="feeling_avoiding">Menghindari tugas</string>
+    <string name="feeling_habit">Kebiasaan saja</string>
+    <string name="feeling_other">Lainnya</string>
+    <string name="urge_title">Jurnal dorongan</string>
+    <string name="urge_desc">Setiap kali ingin scroll, catat apa yang dirasakan. Lama-lama pemicunya kelihatan.</string>
+    <string name="urge_log">Catat dorongan</string>
+    <string name="urge_week_count">CATATAN 7 HARI TERAKHIR: %1$d</string>
+    <string name="urge_top_time">Paling sering: %1$s</string>
+    <string name="urge_note_hint">Catatan (opsional)</string>
+    <string name="tod_early">dini hari (00–05)</string>
+    <string name="tod_morning">pagi (05–11)</string>
+    <string name="tod_midday">siang (11–15)</string>
+    <string name="tod_afternoon">sore (15–18)</string>
+    <string name="tod_evening">malam (18–24)</string>
+    <string name="self_msg_title">Pesan untuk diri sendiri</string>
+    <string name="self_msg_desc">Tulis saat sedang semangat. Pesan ini muncul di layar tanya niat, layar blokir, dan pop-up pengingat.</string>
+    <string name="self_msg_hint">Mis. Ingat tujuanmu. Kamu bisa.</string>
+    <string name="self_msg_edit">Ubah pesan</string>
+    <string name="self_msg_from_you">Pesan dari diri Anda</string>
 </resources>

@@ -57,6 +57,16 @@
             android:taskAffinity=""
             android:noHistory="true" />
 
+        <!-- Tanya niat: jeda napas dan pertanyaan sebelum aplikasi sosmed terbuka. -->
+        <activity
+            android:name=".engine.discipline.IntentionActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity=""
+            android:noHistory="true"
+            android:windowSoftInputMode="adjustResize" />
+
         <!-- Mesin blokir aplikasi. Hanya membaca nama aplikasi yang dibuka, bukan isi layar. -->
         <service
             android:name=".engine.blocking.BlockAccessibilityService"
@@ -115,6 +125,24 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/tasks_widget_info" />
         </receiver>
+
+        <!-- Widget layar utama: rutinitas harian. -->
+        <receiver
+            android:name=".engine.widget.RoutineWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_routine_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/routine_widget_info" />
+        </receiver>
+
+        <!-- Notifikasi malam: refleksi dan rencana besok. -->
+        <receiver
+            android:name=".engine.discipline.PlanReminderReceiver"
+            android:exported="false" />
 
         <receiver
             android:name=".engine.reminder.BootReceiver"

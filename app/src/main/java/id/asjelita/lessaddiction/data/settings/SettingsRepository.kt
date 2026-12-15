@@ -35,6 +35,10 @@ class SettingsRepository(private val context: Context) {
         val SITES = booleanPreferencesKey("site_blocking")
         val SHORTS = stringSetPreferencesKey("short_block")
         val TASKS_POPUP = booleanPreferencesKey("tasks_in_popups")
+        val INTENTION = booleanPreferencesKey("intention_on")
+        val INTENTION_PAUSE = intPreferencesKey("intention_pause")
+        val PLAN_REMINDER = booleanPreferencesKey("plan_reminder_on")
+        val PLAN_MINUTE = intPreferencesKey("plan_reminder_minute")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -52,6 +56,10 @@ class SettingsRepository(private val context: Context) {
                 siteBlockingEnabled = p[Keys.SITES] ?: false,
                 shortBlock = p[Keys.SHORTS] ?: emptySet(),
                 showTasksInPopups = p[Keys.TASKS_POPUP] ?: true,
+                intentionEnabled = p[Keys.INTENTION] ?: false,
+                intentionPauseSec = (p[Keys.INTENTION_PAUSE] ?: 10).coerceIn(3, 60),
+                planReminderEnabled = p[Keys.PLAN_REMINDER] ?: false,
+                planReminderMinute = (p[Keys.PLAN_MINUTE] ?: (21 * 60)).coerceIn(0, 1439),
             )
         }
 
@@ -66,6 +74,10 @@ class SettingsRepository(private val context: Context) {
     suspend fun setReminderOverlay(on: Boolean) = context.dataStore.edit { it[Keys.OVERLAY] = on }
     suspend fun setSiteBlocking(on: Boolean) = context.dataStore.edit { it[Keys.SITES] = on }
     suspend fun setShowTasksInPopups(on: Boolean) = context.dataStore.edit { it[Keys.TASKS_POPUP] = on }
+    suspend fun setIntentionEnabled(on: Boolean) = context.dataStore.edit { it[Keys.INTENTION] = on }
+    suspend fun setIntentionPause(sec: Int) = context.dataStore.edit { it[Keys.INTENTION_PAUSE] = sec.coerceIn(3, 60) }
+    suspend fun setPlanReminder(on: Boolean) = context.dataStore.edit { it[Keys.PLAN_REMINDER] = on }
+    suspend fun setPlanReminderMinute(min: Int) = context.dataStore.edit { it[Keys.PLAN_MINUTE] = min.coerceIn(0, 1439) }
     suspend fun setShortBlock(platforms: Set<String>) = context.dataStore.edit { it[Keys.SHORTS] = platforms }
     suspend fun setShortPlatform(name: String, on: Boolean) = context.dataStore.edit { p ->
         val now = p[Keys.SHORTS] ?: emptySet()

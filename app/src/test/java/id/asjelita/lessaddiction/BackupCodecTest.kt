@@ -19,7 +19,12 @@ class BackupCodecTest {
     private val sample = BackupData(
         createdAt = 1_700_000_000_000,
         appVersion = "1.0.0",
-        settings = BackupSettings("LIGHT", true, 5, 90, setOf("com.instagram.android"), true, setOf("YOUTUBE")),
+        settings = BackupSettings(
+            "LIGHT", true, 5, 90, setOf("com.instagram.android"), true, setOf("YOUTUBE"),
+            intentionEnabled = true, intentionPauseSec = 20, planReminderEnabled = true, planReminderMinute = 21 * 60 + 30,
+        ),
+        habits = listOf("Belajar 1 jam", "Tidur jam 10"),
+        selfMessages = listOf("Ingat tujuanmu. Kamu bisa."),
         apps = listOf(BackupApp("com.zhiliaoapp.musically", "TikTok", true)),
         sites = listOf(BackupSite("youtube.com", "Video", false)),
         allowlists = listOf(BackupAllowlist("Kerja", setOf("com.whatsapp"))),
@@ -31,6 +36,17 @@ class BackupCodecTest {
 
     @Test fun roundTrip() {
         assertEquals(sample, BackupCodec.decode(BackupCodec.encode(sample)))
+    }
+
+    @Test fun olderBackupWithoutDisciplineStillReads() {
+        val o = JSONObject(BackupCodec.encode(sample))
+        o.remove("habits")
+        o.remove("selfMessages")
+        o.getJSONObject("settings").remove("intentionEnabled")
+        val d = BackupCodec.decode(o.toString())!!
+        assertTrue(d.habits.isEmpty())
+        assertTrue(d.selfMessages.isEmpty())
+        assertEquals(false, d.settings.intentionEnabled)
     }
 
     @Test fun rejectsOtherFilesAndFutureVersions() {

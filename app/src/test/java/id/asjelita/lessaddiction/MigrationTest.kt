@@ -7,6 +7,13 @@ import androidx.test.core.app.ApplicationProvider
 import id.asjelita.lessaddiction.data.db.AppDatabase
 import id.asjelita.lessaddiction.data.db.ScheduleEntity
 import id.asjelita.lessaddiction.data.db.TaskEntity
+import id.asjelita.lessaddiction.data.db.HabitCheckEntity
+import id.asjelita.lessaddiction.data.db.HabitEntity
+import id.asjelita.lessaddiction.data.db.IntentionEventEntity
+import id.asjelita.lessaddiction.data.db.PlanItemEntity
+import id.asjelita.lessaddiction.data.db.ReflectionEntity
+import id.asjelita.lessaddiction.data.db.SelfMessageEntity
+import id.asjelita.lessaddiction.data.db.UrgeLogEntity
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -58,7 +65,7 @@ class MigrationTest {
         }
 
         val room = Room.databaseBuilder(ctx, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
             .allowMainThreadQueries()
             .build()
         try {
@@ -80,6 +87,23 @@ class MigrationTest {
             // Tabel pengingat tugas (versi 4)
             room.tasks().insert(TaskEntity(text = "Balas email", createdAt = 1))
             assertEquals(listOf("Balas email"), room.tasks().open().map { it.text })
+
+            // Tabel Disiplin (versi 5)
+            val dz = room.discipline()
+            val habitId = dz.insertHabit(HabitEntity(name = "Belajar 1 jam", position = 0, createdAt = 1))
+            dz.insertCheck(HabitCheckEntity(habitId, 20_000))
+            assertEquals(listOf(habitId), dz.checkedOn(20_000))
+            dz.deleteHabit(habitId) // centang ikut terhapus (cascade)
+            assertEquals(emptyList<Long>(), dz.checkedOn(20_000))
+            dz.insertPlan(PlanItemEntity(day = 20_001, text = "Kerjakan PR", position = 0))
+            assertEquals(1, dz.plansFor(20_001).size)
+            dz.upsertReflection(ReflectionEntity(20_000, 2, "", 1))
+            dz.insertUrge(UrgeLogEntity(time = 5, feeling = "BORED", note = ""))
+            dz.insertMessage(SelfMessageEntity(text = "Kamu bisa", createdAt = 1))
+            dz.insertIntention(IntentionEventEntity(time = 5, packageName = "com.google.android.youtube", reason = "BORED", opened = false, minutes = 0))
+            assertEquals(1, dz.observeUrges(0).first().size)
+            assertEquals(1, dz.observeIntentions(0).first().size)
+            assertEquals(1, dz.observeReflections(0).first().size)
         } finally {
             room.close()
         }

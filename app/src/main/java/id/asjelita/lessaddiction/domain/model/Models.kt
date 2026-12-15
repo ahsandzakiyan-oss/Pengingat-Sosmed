@@ -20,6 +20,14 @@ data class AppSettings(
     val shortBlock: Set<String> = emptySet(),
     /** Tampilkan tugas yang belum selesai di pop-up pengingat dan layar blokir. */
     val showTasksInPopups: Boolean = true,
+    /** Tanya niat sebelum membuka aplikasi sosmed (lewat layanan Aksesibilitas). */
+    val intentionEnabled: Boolean = false,
+    /** Lama jeda napas sebelum pertanyaan muncul, dalam detik. */
+    val intentionPauseSec: Int = 10,
+    /** Notifikasi malam untuk refleksi dan rencana besok. */
+    val planReminderEnabled: Boolean = false,
+    /** Jam notifikasi malam, menit sejak tengah malam. */
+    val planReminderMinute: Int = 21 * 60,
 )
 
 /** Pemakaian satu aplikasi hari ini, diukur dari data penggunaan Android. */

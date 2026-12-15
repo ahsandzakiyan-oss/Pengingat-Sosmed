@@ -144,3 +144,71 @@ data class TaskEntity(
     val createdAt: Long,
     val doneAt: Long? = null,
 )
+
+/* ---------- Tab Disiplin (versi database 5). Hari = epochDay (LocalDate.toEpochDay()). ---------- */
+
+/** Kebiasaan harian yang ditulis pengguna, mis. "Belajar 1 jam". */
+@Entity(tableName = "habits")
+data class HabitEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val name: String,
+    val position: Int,
+    val createdAt: Long,
+)
+
+/** Kebiasaan dicentang pada hari [day]. */
+@Entity(
+    tableName = "habit_checks",
+    primaryKeys = ["habitId", "day"],
+    indices = [Index("habitId")],
+    foreignKeys = [ForeignKey(entity = HabitEntity::class, parentColumns = ["id"], childColumns = ["habitId"], onDelete = ForeignKey.CASCADE)],
+)
+data class HabitCheckEntity(val habitId: Long, val day: Long)
+
+/** Rencana untuk hari [day] (maksimal 3 per hari). */
+@Entity(tableName = "plan_items", indices = [Index("day")])
+data class PlanItemEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val day: Long,
+    val text: String,
+    val done: Boolean = false,
+    val position: Int,
+)
+
+/** Refleksi malam. rating: 2 = berhasil, 1 = sebagian, 0 = belum. */
+@Entity(tableName = "reflections")
+data class ReflectionEntity(
+    @PrimaryKey val day: Long,
+    val rating: Int,
+    val note: String,
+    val savedAt: Long,
+)
+
+/** Jurnal dorongan: kapan ingin scroll dan apa yang dirasakan. */
+@Entity(tableName = "urge_logs", indices = [Index("time")])
+data class UrgeLogEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val time: Long,
+    val feeling: String,
+    val note: String,
+    val packageName: String? = null,
+)
+
+/** Pesan yang ditulis pengguna untuk dirinya sendiri. */
+@Entity(tableName = "self_messages")
+data class SelfMessageEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val text: String,
+    val createdAt: Long,
+)
+
+/** Riwayat layar "Tanya niat": alasan, jadi dibuka atau tidak, dan berapa menit. */
+@Entity(tableName = "intention_events", indices = [Index("time")])
+data class IntentionEventEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val time: Long,
+    val packageName: String,
+    val reason: String,
+    val opened: Boolean,
+    val minutes: Int,
+)
