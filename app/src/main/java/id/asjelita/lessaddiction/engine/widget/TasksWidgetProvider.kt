@@ -12,6 +12,7 @@ import android.widget.RemoteViews
 import id.asjelita.lessaddiction.LessAddictionApp
 import id.asjelita.lessaddiction.MainActivity
 import id.asjelita.lessaddiction.R
+import id.asjelita.lessaddiction.data.tasks.TaskRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -106,7 +107,7 @@ class TasksWidgetProvider : AppWidgetProvider() {
                         continue
                     }
                     views.setViewVisibility(ROWS[i], View.VISIBLE)
-                    views.setTextViewText(TEXTS[i], id.asjelita.lessaddiction.data.tasks.TaskRepository.label(t))
+                    views.setTextViewText(TEXTS[i], TaskRepository.label(t))
                     views.setOnClickPendingIntent(TEXTS[i], openList)
                     views.setOnClickPendingIntent(CHECKS[i], doneIntent(ctx, t.id))
                     views.setContentDescription(CHECKS[i], ctx.getString(R.string.tasks_mark_done) + ": " + t.text)
