@@ -174,7 +174,7 @@ fun HomeScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         CheckCircle(false)
                         Spacer(Modifier.width(10.dp))
-                        Text(t.text, style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(id.asjelita.lessaddiction.data.tasks.TaskRepository.label(t), style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 val more = state.openTasks.size - 3

@@ -344,7 +344,7 @@ On the next screen, open Installed apps → LessAddiction and turn it on. If it\
     <string name="tasks_clear_done">Clear done</string>
     <string name="tasks_confirm_clear_title">Clear done tasks?</string>
     <string name="tasks_confirm_clear_desc">Tasks marked done will be removed.</string>
-    <string name="tasks_delete_desc">This task will be removed.</string>
+    <string name="tasks_delete_desc">This task and its voice note, if any, will be removed.</string>
     <string name="tasks_edit">Edit task</string>
     <string name="tasks_show_in_popups">Show on pop-ups</string>
     <string name="tasks_show_in_popups_desc">Show open tasks on reminder pop-ups and the block screen.</string>
@@ -455,4 +455,19 @@ On the next screen, open Installed apps → LessAddiction and turn it on. If it\
     <string name="self_msg_hint">e.g. Remember your goal. You can do this.</string>
     <string name="self_msg_edit">Edit note</string>
     <string name="self_msg_from_you">A note from you</string>
+
+    <!-- Pesan suara -->
+    <string name="tasks_voice_default">Voice note</string>
+    <string name="tasks_voice_title_hint">Title (optional), then tap +</string>
+    <string name="tasks_voice_record">Record a voice note</string>
+    <string name="tasks_voice_ready">Voice note ready. Tap + to save it with the task.</string>
+    <string name="tasks_voice_discard">Discard recording</string>
+    <string name="tasks_voice_mic_denied">Microphone permission is needed to record voice notes.</string>
+    <string name="tasks_voice_failed">Could not start recording. Please try again.</string>
+    <string name="tasks_voice_auto_delete">Voice notes are deleted automatically when the task is done or deleted.</string>
+    <string name="tasks_voice_play">Play voice note</string>
+    <string name="tasks_voice_stop_play">Stop</string>
+    <string name="tasks_voice_recording">Recording… %1$s</string>
+    <string name="tasks_voice_cancel">Cancel recording</string>
+    <string name="tasks_voice_stop">Finish recording</string>
 </resources>

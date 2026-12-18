@@ -106,7 +106,7 @@ class TasksWidgetProvider : AppWidgetProvider() {
                         continue
                     }
                     views.setViewVisibility(ROWS[i], View.VISIBLE)
-                    views.setTextViewText(TEXTS[i], t.text)
+                    views.setTextViewText(TEXTS[i], id.asjelita.lessaddiction.data.tasks.TaskRepository.label(t))
                     views.setOnClickPendingIntent(TEXTS[i], openList)
                     views.setOnClickPendingIntent(CHECKS[i], doneIntent(ctx, t.id))
                     views.setContentDescription(CHECKS[i], ctx.getString(R.string.tasks_mark_done) + ": " + t.text)

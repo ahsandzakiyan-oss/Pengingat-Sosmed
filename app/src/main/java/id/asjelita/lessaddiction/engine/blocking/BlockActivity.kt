@@ -109,7 +109,7 @@ class BlockActivity : ComponentActivity() {
                             )
                             openTasks.take(3).forEach { t ->
                                 Spacer(Modifier.height(8.dp))
-                                Text("○  " + t.text, style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 2)
+                                Text("○  " + id.asjelita.lessaddiction.data.tasks.TaskRepository.label(t), style = MaterialTheme.typography.bodyLarge, color = La.colors.textPrimary, maxLines = 2)
                             }
                             val more = openTasks.size - 3
                             if (more > 0) {

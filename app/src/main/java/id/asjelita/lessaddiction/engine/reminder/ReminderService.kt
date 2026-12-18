@@ -1,5 +1,6 @@
 package id.asjelita.lessaddiction.engine.reminder
 
+import id.asjelita.lessaddiction.data.tasks.TaskRepository
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -187,12 +188,12 @@ class ReminderService : Service() {
         val open = if (c.settings.current().showTasksInPopups) runCatching { c.tasks.open() }.getOrDefault(emptyList()) else emptyList()
         val selfMessage = c.discipline.pickMessage()
         val shown = useOverlay && withContext(Dispatchers.Main) {
-            overlay.show(pkg, title, subtitle, message, meta, open.take(3).map { it.text }, open.size, selfMessage)
+            overlay.show(pkg, title, subtitle, message, meta, open.take(3).map { TaskRepository.label(it) }, open.size, selfMessage)
         }
         if (!shown) {
             var text = notifText
             if (selfMessage != null) text += " “$selfMessage”"
-            if (open.isNotEmpty()) text += " " + getString(R.string.tasks_still, open.size) + " " + open.take(3).joinToString(" · ") { it.text }
+            if (open.isNotEmpty()) text += " " + getString(R.string.tasks_still, open.size) + " " + open.take(3).joinToString(" · ") { TaskRepository.label(it) }
             alert(nm, notifTitle, text)
         }
     }

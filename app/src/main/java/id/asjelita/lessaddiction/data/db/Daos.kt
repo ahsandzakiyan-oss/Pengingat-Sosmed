@@ -268,6 +268,18 @@ interface TaskDao {
 
     @Query("DELETE FROM tasks")
     suspend fun clear()
+
+    @Query("SELECT * FROM tasks WHERE id = :id")
+    suspend fun get(id: Long): TaskEntity?
+
+    @Query("UPDATE tasks SET audioFile = NULL, audioMs = 0 WHERE id = :id")
+    suspend fun clearAudio(id: Long)
+
+    @Query("SELECT audioFile FROM tasks WHERE audioFile IS NOT NULL")
+    suspend fun audioFiles(): List<String>
+
+    @Query("SELECT audioFile FROM tasks WHERE done = 1 AND audioFile IS NOT NULL")
+    suspend fun doneAudioFiles(): List<String>
 }
 
 @Dao

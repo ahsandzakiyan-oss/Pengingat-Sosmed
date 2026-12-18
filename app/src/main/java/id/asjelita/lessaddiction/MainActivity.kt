@@ -83,6 +83,7 @@ class MainActivity : ComponentActivity() {
             UsageWidgetProvider.refreshAll(this@MainActivity)
             id.asjelita.lessaddiction.engine.widget.TasksWidgetProvider.refreshAll(this@MainActivity)
             id.asjelita.lessaddiction.engine.widget.RoutineWidgetProvider.refreshAll(this@MainActivity)
+            (application as LessAddictionApp).container.tasks.cleanupVoiceNotes()
             id.asjelita.lessaddiction.engine.discipline.PlanReminderReceiver.schedule(this@MainActivity, s.planReminderEnabled, s.planReminderMinute)
         }
     }

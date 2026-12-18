@@ -1,5 +1,6 @@
 package id.asjelita.lessaddiction.data.db
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
@@ -143,6 +144,9 @@ data class TaskEntity(
     val done: Boolean = false,
     val createdAt: Long,
     val doneAt: Long? = null,
+    /** Nama file pesan suara di files/voice (versi database 6), atau null. */
+    val audioFile: String? = null,
+    @ColumnInfo(defaultValue = "0") val audioMs: Long = 0,
 )
 
 /* ---------- Tab Disiplin (versi database 5). Hari = epochDay (LocalDate.toEpochDay()). ---------- */

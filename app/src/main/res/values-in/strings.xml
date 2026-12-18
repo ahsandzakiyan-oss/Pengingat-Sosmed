@@ -344,7 +344,7 @@ Di layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kal
     <string name="tasks_clear_done">Hapus yang selesai</string>
     <string name="tasks_confirm_clear_title">Hapus tugas yang selesai?</string>
     <string name="tasks_confirm_clear_desc">Tugas yang sudah ditandai selesai akan dihapus.</string>
-    <string name="tasks_delete_desc">Tugas ini akan dihapus.</string>
+    <string name="tasks_delete_desc">Tugas ini beserta pesan suaranya (bila ada) akan dihapus.</string>
     <string name="tasks_edit">Ubah tugas</string>
     <string name="tasks_show_in_popups">Tampilkan di pop-up</string>
     <string name="tasks_show_in_popups_desc">Tampilkan tugas yang belum selesai di pop-up pengingat dan layar blokir.</string>
@@ -455,4 +455,19 @@ Di layar berikutnya buka Aplikasi terinstal → LessAddiction lalu aktifkan. Kal
     <string name="self_msg_hint">Mis. Ingat tujuanmu. Kamu bisa.</string>
     <string name="self_msg_edit">Ubah pesan</string>
     <string name="self_msg_from_you">Pesan dari diri Anda</string>
+
+    <!-- Pesan suara -->
+    <string name="tasks_voice_default">Pesan suara</string>
+    <string name="tasks_voice_title_hint">Judul (opsional), lalu tekan +</string>
+    <string name="tasks_voice_record">Rekam pesan suara</string>
+    <string name="tasks_voice_ready">Pesan suara siap. Tekan + untuk menyimpannya bersama tugas.</string>
+    <string name="tasks_voice_discard">Buang rekaman</string>
+    <string name="tasks_voice_mic_denied">Izin mikrofon diperlukan untuk merekam pesan suara.</string>
+    <string name="tasks_voice_failed">Tidak bisa mulai merekam. Coba lagi.</string>
+    <string name="tasks_voice_auto_delete">Pesan suara otomatis dihapus saat tugas selesai atau dihapus.</string>
+    <string name="tasks_voice_play">Putar pesan suara</string>
+    <string name="tasks_voice_stop_play">Hentikan</string>
+    <string name="tasks_voice_recording">Merekam… %1$s</string>
+    <string name="tasks_voice_cancel">Batalkan rekaman</string>
+    <string name="tasks_voice_stop">Selesai merekam</string>
 </resources>

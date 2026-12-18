@@ -65,7 +65,7 @@ class MigrationTest {
         }
 
         val room = Room.databaseBuilder(ctx, AppDatabase::class.java, name)
-            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5)
+            .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6)
             .allowMainThreadQueries()
             .build()
         try {
@@ -87,6 +87,13 @@ class MigrationTest {
             // Tabel pengingat tugas (versi 4)
             room.tasks().insert(TaskEntity(text = "Balas email", createdAt = 1))
             assertEquals(listOf("Balas email"), room.tasks().open().map { it.text })
+
+            // Pesan suara (versi 6)
+            val voiceId = room.tasks().insert(TaskEntity(text = "Pesan suara", createdAt = 2, audioFile = "vn_123.m4a", audioMs = 4_200))
+            assertEquals(listOf("vn_123.m4a"), room.tasks().audioFiles())
+            assertEquals(4_200L, room.tasks().get(voiceId)!!.audioMs)
+            room.tasks().clearAudio(voiceId)
+            assertEquals(emptyList<String>(), room.tasks().audioFiles())
 
             // Tabel Disiplin (versi 5)
             val dz = room.discipline()
